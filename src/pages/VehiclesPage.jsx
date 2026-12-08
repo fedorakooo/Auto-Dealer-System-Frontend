@@ -1,46 +1,43 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
+import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
+import { StockModelGrid } from '@/features/models/components/StockModelGrid.jsx'
 import {
   VEHICLES_PAGE_SIZE,
   useVehiclesCatalogQuery,
 } from '@/features/vehicles/hooks/useVehicleQueries.js'
 import { VehicleCard } from '@/features/vehicles/components/VehicleCard.jsx'
-import {
-  BODY_TYPES,
-  FUEL_TYPES,
-  SORT_OPTIONS,
-  TRANSMISSION_TYPES,
-  describeFilter,
-} from '@/constants/catalog.js'
+import { SORT_OPTIONS, describeFilter } from '@/constants/catalog.js'
+import { lookupFilterOptions } from '@/features/lookups/lookups.js'
+import { useLookupsQuery } from '@/features/lookups/hooks/useLookupsQuery.js'
+import { ROUTES } from '@/constants/routes.js'
 import { parseApiError } from '@/services/api'
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue.js'
 import { Button } from '@/shared/ui/Button.jsx'
 import { CardGridSkeleton } from '@/shared/ui/Skeleton.jsx'
 import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
-import { Input } from '@/shared/ui/Input.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Pagination } from '@/shared/ui/Pagination.jsx'
 import { Select } from '@/shared/ui/Select.jsx'
 import { Stack } from '@/shared/ui/Stack.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 const FILTER_SELECTS = [
-  { name: 'body_type', id: 'catalog-body', label: 'Кузов', options: BODY_TYPES, empty: 'Все' },
-  { name: 'fuel_type', id: 'catalog-fuel', label: 'Топливо', options: FUEL_TYPES, empty: 'Все' },
+  { name: 'body_type', id: 'catalog-body', labelKey: 'body', emptyKey: 'all' },
+  { name: 'fuel_type', id: 'catalog-fuel', labelKey: 'fuel', emptyKey: 'all' },
   {
     name: 'transmission_type',
     id: 'catalog-transmission',
-    label: 'Трансмиссия',
-    options: TRANSMISSION_TYPES,
-    empty: 'Все',
+    labelKey: 'transmission',
+    emptyKey: 'all',
   },
   {
     name: 'sort_by',
     id: 'catalog-sort',
-    label: 'Сортировка',
+    labelKey: 'sort',
     options: SORT_OPTIONS,
-    empty: 'По умолчанию',
+    emptyKey: 'defaultSort',
   },
 ]
 
@@ -48,19 +45,31 @@ export function VehiclesPage() {
   const { api } = useAuth()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get('page') || '1') || 1
-  const search = params.get('model_name') || ''
-  const debouncedSearch = useDebouncedValue(search, 300)
+  const modelId = params.get('model_id') || ''
 
+  const modelsQuery = useModelsCatalogQuery(api, { page: 1, limit: 100, sort_by: 'name' })
+  const lookupOptions = lookupFilterOptions(useLookupsQuery(api).data)
   const query = useVehiclesCatalogQuery(api, {
     page,
-    model_name: debouncedSearch || undefined,
+    model_id: modelId || undefined,
+    model_name: params.get('model_name') || undefined,
     body_type: params.get('body_type') || undefined,
     fuel_type: params.get('fuel_type') || undefined,
     transmission_type: params.get('transmission_type') || undefined,
     sort_by: params.get('sort_by') || undefined,
   })
 
-  const activeFilters = [...params.entries()].filter(([key]) => key !== 'page')
+  const models = modelsQuery.data?.models ?? []
+  const stockedModels = models.filter((model) => model.vehicles_in_stock > 0)
+  const modelName = (id) => models.find((model) => model.id === id)?.name ?? '…'
+  const filterLabel = (key, value) =>
+    key === 'model_id'
+      ? t('catalog.filters.modelChip', { name: modelName(value) })
+      : describeFilter(key, value, lookupOptions)
+
+  const activeFilters = [...params.entries()].filter(([key]) => key !== 'page' && key !== 'view')
+  // Like brand stock locators, an unfiltered visit starts by picking a model.
+  const pickModelFirst = !activeFilters.length && params.get('view') !== 'all'
 
   const setFilter = (name, value) => {
     const next = new URLSearchParams(params)
@@ -70,7 +79,7 @@ export function VehiclesPage() {
     setParams(next)
   }
 
-  const resetFilters = () => setParams({ page: '1' })
+  const resetFilters = () => setParams({ view: 'all' })
 
   const vehicles = query.data?.vehicles ?? []
   const total = query.data?.total ?? 0
@@ -79,13 +88,14 @@ export function VehiclesPage() {
   return (
     <div>
       <PageHeader
-        kicker="Каталог"
-        title="Автомобили в наличии"
-        subtitle="Подбор по каталогу с актуальными ценами и характеристиками."
+        kicker={t('catalog.vehicles.kicker')}
+        title={t('catalog.vehicles.title')}
+        subtitle={t('catalog.vehicles.subtitle')}
         actions={
-          query.isSuccess ? (
+          query.isSuccess && !pickModelFirst ? (
             <p className="mb-0 text-sm text-[var(--color-text-muted)]" aria-live="polite">
-              Найдено: <strong className="text-[var(--color-text)]">{total}</strong>
+              {t('catalog.vehicles.found')}{' '}
+              <strong className="text-[var(--color-text)]">{total}</strong>
             </p>
           ) : null
         }
@@ -93,33 +103,31 @@ export function VehiclesPage() {
 
       <section
         className="mb-4 grid gap-x-4 gap-y-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-panel)] md:grid-cols-2 xl:grid-cols-5"
-        aria-label="Фильтры каталога"
+        aria-label={t('catalog.filters.aria')}
       >
-        <div className="relative">
-          <Input
-            id="catalog-search"
-            label="Поиск по модели"
-            type="search"
-            value={search}
-            onChange={(event) => setFilter('model_name', event.target.value)}
-            placeholder="Название модели"
-            inputClassName="pl-10"
-          />
-          <Icon
-            name="search"
-            className="pointer-events-none absolute bottom-[1.95rem] left-3 h-4 w-4 text-slate-400"
-          />
-        </div>
+        <Select
+          id="catalog-model"
+          label={t('catalog.filters.model')}
+          value={modelId}
+          onChange={(event) => setFilter('model_id', event.target.value)}
+        >
+          <option value="">{t('catalog.filters.allModels')}</option>
+          {stockedModels.map((model) => (
+            <option key={model.id} value={model.id}>
+              {model.name} ({model.vehicles_in_stock})
+            </option>
+          ))}
+        </Select>
         {FILTER_SELECTS.map((filter) => (
           <Select
             key={filter.name}
             id={filter.id}
-            label={filter.label}
+            label={t(`catalog.filters.${filter.labelKey}`)}
             value={params.get(filter.name) || ''}
             onChange={(event) => setFilter(filter.name, event.target.value)}
           >
-            <option value="">{filter.empty}</option>
-            {filter.options.map((option) => (
+            <option value="">{t(`catalog.filters.${filter.emptyKey}`)}</option>
+            {(filter.options ?? lookupOptions[filter.name]).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -129,49 +137,86 @@ export function VehiclesPage() {
       </section>
 
       {activeFilters.length ? (
-        <div className="mb-6 flex flex-wrap items-center gap-2" aria-label="Активные фильтры">
+        <div
+          className="mb-6 flex flex-wrap items-center gap-2"
+          aria-label={t('catalog.filters.activeAria')}
+        >
           {activeFilters.map(([key, value]) => (
             <button
               key={key}
               type="button"
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               onClick={() => setFilter(key, '')}
-              aria-label={`Сбросить фильтр — ${describeFilter(key, value)}`}
+              aria-label={t('catalog.filters.resetOne', { label: filterLabel(key, value) })}
             >
-              {describeFilter(key, value)}
+              {filterLabel(key, value)}
               <Icon name="close" className="h-3 w-3" />
             </button>
           ))}
           <Button variant="ghost" size="sm" onClick={resetFilters}>
-            Сбросить все
+            {t('catalog.filters.resetAll')}
           </Button>
+          {modelId ? (
+            <Link to={ROUTES.modelDetail(modelId)} className="link ml-auto text-sm">
+              {t('catalog.vehicles.aboutModel', { name: modelName(modelId) })}
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
-      {query.isLoading ? <CardGridSkeleton /> : null}
-      {query.isError ? (
+      {pickModelFirst ? (
+        <section aria-labelledby="stock-models">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <h2 id="stock-models" className="mb-0 text-xl">
+              {t('catalog.vehicles.pickModel')}
+            </h2>
+            <Button variant="secondary" size="sm" onClick={() => setFilter('view', 'all')}>
+              {t('catalog.vehicles.allVehicles')}
+              {query.isSuccess ? ` (${total})` : ''}
+            </Button>
+          </div>
+          {modelsQuery.isLoading ? <CardGridSkeleton /> : null}
+          {modelsQuery.isError ? (
+            <ErrorFallback
+              message={parseApiError(modelsQuery.error).message}
+              onRetry={() => modelsQuery.refetch()}
+            />
+          ) : null}
+          {modelsQuery.isSuccess && !stockedModels.length ? (
+            <EmptyState
+              icon="car"
+              title={t('catalog.vehicles.noStockTitle')}
+              description={t('catalog.vehicles.noStockDescription')}
+            />
+          ) : null}
+          <StockModelGrid models={stockedModels} />
+        </section>
+      ) : null}
+
+      {!pickModelFirst && query.isLoading ? <CardGridSkeleton /> : null}
+      {!pickModelFirst && query.isError ? (
         <ErrorFallback
           message={parseApiError(query.error).message}
           onRetry={() => query.refetch()}
         />
       ) : null}
 
-      {query.isSuccess && !vehicles.length ? (
+      {!pickModelFirst && query.isSuccess && !vehicles.length ? (
         <EmptyState
           icon="search"
-          title="Ничего не найдено"
-          description="Измените параметры поиска или загляните позже — каталог регулярно обновляется."
+          title={t('catalog.vehicles.nothingFoundTitle')}
+          description={t('catalog.vehicles.nothingFoundDescription')}
           action={
             activeFilters.length ? (
               <Button variant="secondary" onClick={resetFilters}>
-                Сбросить фильтры
+                {t('catalog.filters.reset')}
               </Button>
             ) : null
           }
         />
       ) : null}
 
-      {query.isSuccess && vehicles.length ? (
+      {!pickModelFirst && query.isSuccess && vehicles.length ? (
         <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
           <Stack variant="grid3">
             {vehicles.map((vehicle) => (

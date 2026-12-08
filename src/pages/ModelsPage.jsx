@@ -3,14 +3,17 @@ import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
 import { parseApiError } from '@/services/api'
 import { ROUTES } from '@/constants/routes.js'
+import { formatPrice } from '@/lib/format.js'
+import { getModelPhotos } from '@/lib/photos.js'
 import { Badge } from '@/shared/ui/Badge.jsx'
-import { Card, CardBody } from '@/shared/ui/Card.jsx'
+import { Card, CardBody, CardMedia } from '@/shared/ui/Card.jsx'
 import { CardGridSkeleton } from '@/shared/ui/Skeleton.jsx'
 import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Stack } from '@/shared/ui/Stack.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 export function ModelsPage() {
   const { api } = useAuth()
@@ -19,9 +22,9 @@ export function ModelsPage() {
   return (
     <div>
       <PageHeader
-        kicker="Модельный ряд"
-        title="Модели"
-        subtitle="Актуальные модели нашей сети: привод, годы производства и отзывы покупателей."
+        kicker={t('catalog.models.kicker')}
+        title={t('catalog.models.title')}
+        subtitle={t('catalog.models.subtitle')}
       />
       {query.isLoading ? <CardGridSkeleton count={6} /> : null}
       {query.isError ? (
@@ -31,40 +34,68 @@ export function ModelsPage() {
         />
       ) : null}
       {query.isSuccess && !query.data.models.length ? (
-        <EmptyState icon="car" title="Модели пока не добавлены" />
+        <EmptyState icon="car" title={t('catalog.models.empty')} />
       ) : null}
       {query.isSuccess && query.data.models.length ? (
         <Stack variant="grid3">
-          {query.data.models.map((model) => (
-            <Card key={model.id} interactive className="group">
-              <CardBody className="flex h-full flex-col gap-4 px-5 py-5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-primary)]">
-                    <Icon name="car" className="h-6 w-6" />
-                  </span>
-                  {model.is_in_production ? <Badge tone="success">В производстве</Badge> : null}
-                </div>
-                <div>
-                  <h3 className="mb-1 text-lg font-semibold">
-                    <Link
-                      to={ROUTES.modelDetail(model.id)}
-                      className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:outline-none"
+          {query.data.models.map((model) => {
+            const [cover] = getModelPhotos(model)
+            return (
+              <Card key={model.id} interactive className="group flex h-full flex-col">
+                <CardMedia className="relative aspect-[16/10] overflow-hidden">
+                  {cover ? (
+                    <img
+                      src={cover}
+                      alt=""
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div
+                      className="grid h-full w-full place-items-center text-slate-300"
+                      aria-hidden="true"
                     >
-                      {model.name}
-                    </Link>
-                  </h3>
-                  <p className="mb-0 text-sm">Привод: {model.drive_type || '—'}</p>
-                </div>
-                <span
-                  className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                >
-                  Подробнее
-                  <Icon name="arrowRight" className="h-4 w-4" />
-                </span>
-              </CardBody>
-            </Card>
-          ))}
+                      <Icon name="car" className="h-14 w-14" />
+                    </div>
+                  )}
+                  {model.is_in_production ? (
+                    <Badge tone="success" className="absolute top-3 left-3">
+                      {t('catalog.models.inProduction')}
+                    </Badge>
+                  ) : null}
+                </CardMedia>
+                <CardBody className="flex flex-1 flex-col gap-3 px-5 py-4">
+                  <div>
+                    <h3 className="mb-1 text-lg font-semibold">
+                      <Link
+                        to={ROUTES.modelDetail(model.id)}
+                        className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:outline-none"
+                      >
+                        {model.name}
+                      </Link>
+                    </h3>
+                    <p className="mb-0 text-sm [font-variant-numeric:tabular-nums]">
+                      {model.vehicles_in_stock
+                        ? t('catalog.stockFrom', {
+                            count: model.vehicles_in_stock,
+                            price: formatPrice(model.min_price),
+                          })
+                        : t('catalog.outOfStock')}
+                    </p>
+                  </div>
+                  <span
+                    className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  >
+                    {model.vehicles_in_stock
+                      ? t('catalog.viewVehicles')
+                      : t('catalog.models.about')}
+                    <Icon name="arrowRight" className="h-4 w-4" />
+                  </span>
+                </CardBody>
+              </Card>
+            )
+          })}
         </Stack>
       ) : null}
     </div>

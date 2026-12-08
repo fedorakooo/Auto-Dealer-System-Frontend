@@ -34,8 +34,8 @@ Single-page application for an auto dealership platform: public catalog (models,
 - **Home** — Landing content and promotional sections (`LandingLayout`).
 - **Vehicles** — List and detail pages (`/vehicles`, `/vehicles/:id`).
 - **Models** — List and detail pages (`/models`, `/models/:id`).
-- **Dealerships** — List and detail pages (`/dealerships`, `/dealerships/:id`).
-- **Company** — Information page under `/company` (`ContentLayout`).
+- **Dealerships** — List with a city filter (`/dealerships?city=`) and a dealership page (`/dealerships/:id`): gallery, description, contacts and hours, vehicles in stock, rating and reviews with dealership replies. Customers leave, edit and comment on their own review.
+- **Network** — `/company` (`ContentLayout`): the network in numbers, cities by country (links to the filtered list) and head-office contacts.
 - **Auth** — Sign-in and registration (`/login`, `/register`).
 
 ### Customer (authenticated)
@@ -47,6 +47,8 @@ Routes under `/account` are wrapped with [`ProtectedRoute`](src/components/routi
 - **Favorites** — `/account/favorites`
 - **Test drives** — `/account/test-drives`
 - **Custom orders** — `/account/custom-orders`
+- **Service appointments** — `/account/service`
+- **Addresses** — `/account/addresses`
 
 Navigation helpers live in [`src/constants/routes.js`](src/constants/routes.js).
 
@@ -54,9 +56,13 @@ Navigation helpers live in [`src/constants/routes.js`](src/constants/routes.js).
 
 Staff routes require an authenticated user whose role passes [`canAccessStaff`](src/constants/roles.js) (`employee` or `admin`). Others are sent to `/forbidden`.
 
-- **Users** — `/staff/users`
+- **Overview** — `/staff`
 - **Orders** — `/staff/orders`
-- **Logs** — `/staff/logs`
+- **Operations and service** — `/staff/operations`
+- **Inventory** — `/staff/inventory`
+- **Dealership page** — `/staff/dealerships`: description and contacts, photos, review moderation and official replies. An employee manages only the dealership of their employee profile; an admin manages all.
+- **Users** — `/staff/users`
+- **Logs and reports** — `/staff/logs`
 
 ---
 
@@ -122,12 +128,33 @@ Validation and helpers: [`src/shared/config/env.js`](src/shared/config/env.js).
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `VITE_API_BASE_URL` | Strongly recommended | Absolute base URL of the API (e.g. `http://localhost:8000/api/v1`). Trailing slashes are normalized. If empty in development, the client falls back to **`/api/v1`** relative to the dev origin—useful behind a Vite proxy. In **production**, leaving this unset logs a warning and may break real requests. |
+| `VITE_API_BASE_URL` | Development | Absolute base URL of the API (e.g. `http://localhost:8000/api/v1`) for `npm run dev`. Leave it empty for the Docker image: the SPA then calls same-origin **`/api/v1`**, which nginx proxies to `API_UPSTREAM`. |
 | `VITE_APP_ENV` | Optional | One of `development`, `production`, `test`. Used with Zod parsing; when omitted, behavior derives from Vite’s `MODE` where applicable. |
 
 **Build-time note:** `VITE_*` values are **inlined at build time**. For Docker or CI, pass them as build arguments / environment variables **before** `npm run build`, not only at container runtime.
 
 ---
+
+### Branding (white-label)
+
+The frontend contains no brand names, contacts, colours or catalog option lists. At start `BrandProvider`
+([`src/features/brand/`](src/features/brand/)) loads `GET /api/v1/brand` and applies it: CSS variables (`--color-accent`, …),
+`<title>`, meta description, favicon, `<html lang>`, number/date/currency formatting and feature switches
+(menu items, routes and buttons of disabled features disappear). Catalog filters use `GET /api/v1/lookups`.
+If `/brand` is unreachable the app falls back to neutral defaults ([`defaults.js`](src/features/brand/defaults.js)).
+### Languages (ru / en)
+
+All UI text lives in dictionaries: [`src/shared/i18n/locales/<lang>/<namespace>.js`](src/shared/i18n/locales/)
+(`common`, `layout`, `home`, `status`, `catalog`, `dealerships`, `company`, `auth`, `account`, `staff`, plus `core`
+for lookup codes). Use `t('namespace.area.key', { param })` from [`src/shared/i18n`](src/shared/i18n/index.js);
+plural entries are `{ one, few, many, other }` and take `{ count }`. Never call `t()` at module scope — store keys and
+translate during render. Brand texts from `/brand` may be `{ ru, en }` maps and are read with `localize()`.
+
+The default language comes from the brand (`locale.language`); the RU/EN switcher in the header overrides it per
+browser (`localStorage` key `ads_language`) and re-renders the app. A test checks that `ru` and `en` have the same keys.
+To add a language: add `locales/<lang>/`, register it in `LANGUAGES`/`LANGUAGE_LOCALES` and in the backend `Language` type.
+
+The brand itself is configured in the backend - see *Deploying under your own brand* in the backend README.
 
 ## NPM scripts
 
@@ -184,7 +211,13 @@ flowchart LR
 - **`LandingLayout`** — Home route (`/`).
 - **`MainLayout`** — Most marketing and app routes (nav, footer).
 - **`ContentLayout`** — Used for `/company`.
-- **`AccountLayout`** — Nested layout for `/account/*`.
+- **`AccountLayout`** / **`StaffLayout`** — Section shells for `/account/*` and `/staff/*`, both built on [`SidebarLayout`](src/layouts/SidebarLayout.jsx) with navigation declared in [`shared/config/navigation.js`](src/shared/config/navigation.js).
+
+### Design system
+
+- **Tokens** — Colors, radii, shadows and spacing live in [`src/styles/tokens.css`](src/styles/tokens.css) as CSS variables and are consumed through Tailwind arbitrary values (`bg-[var(--color-surface)]`).
+- **Primitives** — [`src/shared/ui/`](src/shared/ui/): `Button`/`LinkButton`, form fields (`Input`, `PasswordInput`, `Select`, `Textarea` sharing a `Field` shell with label, hint and `aria-*` wiring), `Panel`, `DataTable`, `Badge`/`StatusBadge`, `Alert`, `Modal`/`ConfirmDialog`, `Pagination`, `Breadcrumbs`, `Skeleton`, `EmptyState`, `StatusPage` and the inline `Icon` set.
+- **Conventions** — No inline `style` props and no native `window.confirm`; destructive or irreversible actions go through `ConfirmDialog`. Status codes are mapped to labels and tones in [`constants/statuses.js`](src/constants/statuses.js).
 
 ### Directory layout (intent)
 
@@ -196,7 +229,7 @@ flowchart LR
 | [`src/widgets/`](src/widgets/) | Larger composed blocks (e.g. home page sections) |
 | [`src/shared/`](src/shared/) | Reusable UI primitives, hooks, shared config |
 | [`src/services/api/`](src/services/api/) | Axios instance factory, interceptors, token storage, endpoint map, error helpers |
-| [`src/components/`](src/components/) | Cross-cutting layout and routing components |
+| [`src/components/`](src/components/) | Routing guards and error boundaries |
 | [`src/layouts/`](src/layouts/) | Shell layouts |
 | [`src/constants/`](src/constants/) | Route constants, roles, query keys, enums |
 | [`src/lib/`](src/lib/) | Small utilities (JWT, formatting, media URLs) |
@@ -211,10 +244,10 @@ flowchart LR
 | `/login`, `/register` | `MainLayout` | Authentication |
 | `/vehicles`, `/vehicles/:id` | `MainLayout` | Vehicle catalog |
 | `/models`, `/models/:id` | `MainLayout` | Model catalog |
-| `/dealerships`, `/dealerships/:id` | `MainLayout` | Dealerships |
-| `/company` | `MainLayout` → `ContentLayout` | Company info |
+| `/dealerships`, `/dealerships/:id` | `MainLayout` | Dealerships list and dealership pages |
+| `/company` | `MainLayout` → `ContentLayout` | About the network |
 | `/account/*` | `ProtectedRoute` → `AccountLayout` | Customer account area |
-| `/staff/users`, `/staff/orders`, `/staff/logs` | `ProtectedRoute` + `StaffRoute` | Staff tools |
+| `/staff/*` | `ProtectedRoute` → `StaffRoute` → `StaffLayout` | Staff tools (overview, orders, catalog, operations, inventory, photos, dealership page, users, logs) |
 | `/forbidden` | `MainLayout` | Access denied |
 | `*` | `MainLayout` | Not found |
 
@@ -252,17 +285,14 @@ Output is written to **`dist/`** as static HTML, JS, and CSS. Use `npm run previ
 
 Multi-stage image ([`Dockerfile`](Dockerfile)):
 
-1. **Build stage** — `node:22-alpine`, `npm ci`, `npm run build`. Accepts build-args **`VITE_API_BASE_URL`** and **`VITE_APP_ENV`** (defaults shown in the Dockerfile).
-2. **Run stage** — `nginx:1.27-alpine` serves `/usr/share/nginx/html` with SPA fallback ([`nginx.conf`](nginx.conf): `try_files $uri $uri/ /index.html`).
+1. **Build stage** — `node:22-alpine`, `npm ci`, `npm run build`. `VITE_API_BASE_URL` is empty by default, so the bundle is brand- and environment-neutral.
+2. **Run stage** — `nginx:1.27-alpine` serves `/usr/share/nginx/html` with SPA fallback and proxies `/api/` to **`API_UPSTREAM`** (env, default `http://host.docker.internal:8000`; the [`nginx.conf`](nginx.conf) template is rendered at container start).
 
-Example build with a production API URL:
+One image serves every brand and backend:
 
 ```bash
-docker build \
-  --build-arg VITE_API_BASE_URL=https://api.example.com/api/v1 \
-  --build-arg VITE_APP_ENV=production \
-  -t auto-dealer-frontend .
-docker run -p 8080:80 auto-dealer-frontend
+docker build -t auto-dealer-frontend .
+docker run -p 8080:80 -e API_UPSTREAM=http://api.internal:8000 auto-dealer-frontend
 ```
 
 The container exposes **port 80** (nginx).

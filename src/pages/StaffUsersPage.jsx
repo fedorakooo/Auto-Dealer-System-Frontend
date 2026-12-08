@@ -6,31 +6,42 @@ import { ROLE_LABELS } from '@/constants/catalog.js'
 import { QK } from '@/constants/queryKeys.js'
 import { parseApiError } from '@/services/api'
 import { formatDate } from '@/lib/format.js'
+import { t } from '@/shared/i18n/index.js'
 import { Badge } from '@/shared/ui/Badge.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Skeleton } from '@/shared/ui/Skeleton.jsx'
 import { DataTable } from '@/shared/ui/Table.jsx'
 
-const COLUMNS = [
-  {
-    key: 'name',
-    header: 'Имя',
-    render: (user) => `${user.first_name} ${user.second_name}`,
-  },
-  { key: 'email', header: 'Email' },
-  { key: 'role', header: 'Роль', render: (user) => ROLE_LABELS[user.role] ?? user.role },
-  {
-    key: 'is_active',
-    header: 'Статус',
-    render: (user) => (
-      <Badge tone={user.is_active ? 'success' : 'neutral'}>
-        {user.is_active ? 'Активен' : 'Отключён'}
-      </Badge>
-    ),
-  },
-  { key: 'created_at', header: 'Создан', render: (user) => formatDate(user.created_at) },
-]
+function buildColumns() {
+  return [
+    {
+      key: 'name',
+      header: t('staff.users.columns.name'),
+      render: (user) => `${user.first_name} ${user.second_name}`,
+    },
+    { key: 'email', header: t('staff.users.columns.email') },
+    {
+      key: 'role',
+      header: t('staff.users.columns.role'),
+      render: (user) => ROLE_LABELS[user.role] ?? user.role,
+    },
+    {
+      key: 'is_active',
+      header: t('staff.users.columns.status'),
+      render: (user) => (
+        <Badge tone={user.is_active ? 'success' : 'neutral'}>
+          {user.is_active ? t('staff.users.active') : t('staff.users.disabled')}
+        </Badge>
+      ),
+    },
+    {
+      key: 'created_at',
+      header: t('staff.users.columns.createdAt'),
+      render: (user) => formatDate(user.created_at),
+    },
+  ]
+}
 
 export function StaffUsersPage() {
   const { api } = useAuth()
@@ -46,9 +57,9 @@ export function StaffUsersPage() {
   return (
     <div>
       <PageHeader
-        kicker="Администрирование"
-        title="Пользователи"
-        subtitle={query.isSuccess ? `Всего учётных записей: ${query.data.total}` : undefined}
+        kicker={t('staff.users.kicker')}
+        title={t('staff.users.title')}
+        subtitle={query.isSuccess ? t('staff.users.total', { total: query.data.total }) : undefined}
       />
       {query.isLoading ? <Skeleton className="h-64" /> : null}
       {query.isError ? (
@@ -59,11 +70,11 @@ export function StaffUsersPage() {
       ) : null}
       {query.isSuccess ? (
         <DataTable
-          caption="Пользователи системы"
-          columns={COLUMNS}
+          caption={t('staff.users.tableCaption')}
+          columns={buildColumns()}
           rows={query.data.users}
           getRowKey={(user) => user.id}
-          emptyMessage="Пользователей пока нет"
+          emptyMessage={t('staff.users.empty')}
         />
       ) : null}
     </div>

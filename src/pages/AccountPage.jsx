@@ -16,6 +16,7 @@ import { Input } from '@/shared/ui/Input.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Panel } from '@/shared/ui/Panel.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 const profileSchema = z.object({
   date_of_birth: z.string().optional(),
@@ -53,33 +54,33 @@ export function AccountPage() {
 
   return (
     <div>
-      <PageHeader kicker="Кабинет" title="Профиль" />
+      <PageHeader kicker={t('account.common.kicker')} title={t('account.profile.title')} />
 
-      <Panel title="Учётные данные" className="mb-6">
+      <Panel title={t('account.profile.credentials')} className="mb-6">
         <DescriptionList
           items={[
-            { label: 'Имя', value: `${user.first_name} ${user.second_name}` },
-            { label: 'Email', value: user.email },
-            { label: 'Телефон', value: user.phone_number },
-            { label: 'Роль', value: ROLE_LABELS[user.role] ?? user.role },
+            { label: t('account.profile.name'), value: `${user.first_name} ${user.second_name}` },
+            { label: t('account.profile.email'), value: user.email },
+            { label: t('account.profile.phone'), value: user.phone_number },
+            { label: t('account.profile.role'), value: ROLE_LABELS[user.role] ?? user.role },
           ]}
         />
       </Panel>
 
       {user.role === USER_ROLES.customer ? (
         <Panel
-          title="Данные покупателя"
-          description="Эти сведения используются при оформлении заказов."
+          title={t('account.profile.customerData')}
+          description={t('account.profile.customerDataHint')}
         >
           {isLoading ? <Spinner className="py-4" /> : null}
           {!isLoading && !customer ? (
-            <Alert variant="warning">Профиль покупателя не найден. Обратитесь в поддержку.</Alert>
+            <Alert variant="warning">{t('account.profile.customerNotFound')}</Alert>
           ) : null}
           {customer ? (
             <form className="max-w-sm" onSubmit={handleSubmit((values) => mutation.mutate(values))}>
               <Input
                 id="date_of_birth"
-                label="Дата рождения"
+                label={t('account.profile.dateOfBirth')}
                 type="date"
                 {...register('date_of_birth')}
               />
@@ -87,10 +88,10 @@ export function AccountPage() {
                 <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
               ) : null}
               {mutation.isSuccess && !isDirty ? (
-                <Alert variant="success">Изменения сохранены.</Alert>
+                <Alert variant="success">{t('account.profile.saved')}</Alert>
               ) : null}
               <Button type="submit" loading={mutation.isPending} disabled={!isDirty}>
-                Сохранить
+                {t('account.profile.save')}
               </Button>
             </form>
           ) : null}
