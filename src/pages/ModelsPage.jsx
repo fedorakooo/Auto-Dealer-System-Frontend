@@ -3,6 +3,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
 import { parseApiError } from '@/services/api'
 import { ROUTES } from '@/constants/routes.js'
+import { formatPrice } from '@/lib/format.js'
 import { getModelPhotos } from '@/lib/photos.js'
 import { Badge } from '@/shared/ui/Badge.jsx'
 import { Card, CardBody, CardMedia } from '@/shared/ui/Card.jsx'
@@ -12,6 +13,7 @@ import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Stack } from '@/shared/ui/Stack.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 export function ModelsPage() {
   const { api } = useAuth()
@@ -20,9 +22,9 @@ export function ModelsPage() {
   return (
     <div>
       <PageHeader
-        kicker="Модельный ряд"
-        title="Модели"
-        subtitle="Модельный ряд сети: внешний вид, привод, годы производства и отзывы покупателей."
+        kicker={t('catalog.models.kicker')}
+        title={t('catalog.models.title')}
+        subtitle={t('catalog.models.subtitle')}
       />
       {query.isLoading ? <CardGridSkeleton count={6} /> : null}
       {query.isError ? (
@@ -32,7 +34,7 @@ export function ModelsPage() {
         />
       ) : null}
       {query.isSuccess && !query.data.models.length ? (
-        <EmptyState icon="car" title="Модели пока не добавлены" />
+        <EmptyState icon="car" title={t('catalog.models.empty')} />
       ) : null}
       {query.isSuccess && query.data.models.length ? (
         <Stack variant="grid3">
@@ -58,7 +60,7 @@ export function ModelsPage() {
                   )}
                   {model.is_in_production ? (
                     <Badge tone="success" className="absolute top-3 left-3">
-                      В производстве
+                      {t('catalog.models.inProduction')}
                     </Badge>
                   ) : null}
                 </CardMedia>
@@ -72,13 +74,22 @@ export function ModelsPage() {
                         {model.name}
                       </Link>
                     </h3>
-                    <p className="mb-0 text-sm">Привод: {model.drive_type || '—'}</p>
+                    <p className="mb-0 text-sm [font-variant-numeric:tabular-nums]">
+                      {model.vehicles_in_stock
+                        ? t('catalog.stockFrom', {
+                            count: model.vehicles_in_stock,
+                            price: formatPrice(model.min_price),
+                          })
+                        : t('catalog.outOfStock')}
+                    </p>
                   </div>
                   <span
                     className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
                   >
-                    Подробнее
+                    {model.vehicles_in_stock
+                      ? t('catalog.viewVehicles')
+                      : t('catalog.models.about')}
                     <Icon name="arrowRight" className="h-4 w-4" />
                   </span>
                 </CardBody>

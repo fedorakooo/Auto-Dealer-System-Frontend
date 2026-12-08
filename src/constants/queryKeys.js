@@ -1,5 +1,7 @@
 export const QK = {
   health: ['health'],
+  brand: ['brand'],
+  lookups: ['lookups'],
   user: (id) => ['user', id],
   users: (params) => ['users', params],
   customerByUser: (userId) => ['customer', 'by-user', userId],
@@ -15,6 +17,8 @@ export const QK = {
   media: (kind, ownerId) => ['media', kind, ownerId],
   models: (params) => ['models', params],
   model: (id) => ['model', id],
+  modelTrims: (modelId) => ['model', modelId, 'trims'],
+  modelVehicles: (modelId, params) => ['model', modelId, 'vehicles', params],
   vehicles: (params) => ['vehicles', params],
   vehicle: (modelId, id) => ['model', modelId, 'vehicle', id],
   orders: (params) => ['orders', params],

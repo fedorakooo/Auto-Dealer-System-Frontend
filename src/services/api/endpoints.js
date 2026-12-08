@@ -1,5 +1,7 @@
 export const endpoints = {
   health: '/health',
+  brand: '/brand',
+  lookups: '/lookups',
   auth: {
     signUp: '/auth/signup',
     signIn: '/auth/signin',
@@ -31,6 +33,11 @@ export const endpoints = {
   features: '/features',
   feature: (id) => `/features/${id}`,
   featuresByModel: (modelId) => `/features/model/${modelId}`,
+  modelTrims: (modelId) => `/models/${modelId}/trims`,
+  modelVehicles: (modelId) => `/models/${modelId}/vehicles`,
+  modelVehicle: (modelId, vehicleId) => `/models/${modelId}/vehicles/${vehicleId}`,
+  modelVehicleStatus: (modelId, vehicleId) => `/models/${modelId}/vehicles/${vehicleId}/status`,
+  vehicleMedia: (modelId, vehicleId) => `/models/${modelId}/vehicles/${vehicleId}/media`,
   vehicles: '/vehicles',
   orders: '/orders',
   order: (id) => `/orders/${id}`,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { t } from '@/shared/i18n/index.js'
 
 export const reviewResponseSchema = z.object({
   id: z.string().uuid(),
@@ -13,4 +14,14 @@ export const reviewResponseSchema = z.object({
 
 export const reviewsResponseSchema = z.object({
   reviews: z.array(reviewResponseSchema),
+})
+
+/** Customer form: a review of a car model. */
+export const modelReviewFormSchema = z.object({
+  rating: z.coerce
+    .number()
+    .min(1, { error: () => t('catalog.modelDetail.ratingRequired') })
+    .max(5),
+  title: z.string().optional(),
+  comment: z.string().optional(),
 })

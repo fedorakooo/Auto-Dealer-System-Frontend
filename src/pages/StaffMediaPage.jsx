@@ -1,18 +1,21 @@
 import { useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import {
+  ACCEPTED_IMAGE_TYPES,
   deleteMedia,
-  fetchMedia,
   mediaFileUrl,
+  onlyImages,
   uploadMedia,
 } from '@/features/media/mediaService.js'
-import { fetchModels } from '@/features/models/modelService.js'
-import { modelsResponseSchema } from '@/features/models/schemas.js'
-import { fetchVehicles } from '@/features/vehicles/vehicleService.js'
-import { vehiclesResponseSchema } from '@/features/vehicles/schemas.js'
+import { mediaQueryKey, useMediaQuery } from '@/features/media/hooks/useMediaQueries.js'
+import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
+import { useModelVehiclesQuery } from '@/features/vehicles/hooks/useVehicleQueries.js'
+import { useRefreshCatalog } from '@/features/vehicles/hooks/useVehicleMutations.js'
 import { parseApiError } from '@/services/api'
 import { resolveMediaUrl } from '@/lib/mediaUrl.js'
+import { t } from '@/shared/i18n/index.js'
 import { Alert } from '@/shared/ui/Alert.jsx'
 import { Button } from '@/shared/ui/Button.jsx'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog.jsx'
@@ -22,50 +25,39 @@ import { Panel } from '@/shared/ui/Panel.jsx'
 import { Select } from '@/shared/ui/Select.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
 
-const KIND_OPTIONS = [
-  { value: 'model', label: 'Модель — внешний вид' },
-  { value: 'vehicle', label: 'Автомобиль — конкретный экземпляр' },
-]
-
-const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp'
-
 export function StaffMediaPage() {
   const { api } = useAuth()
   const queryClient = useQueryClient()
   const fileInput = useRef(null)
-  const [kind, setKind] = useState('model')
-  const [ownerId, setOwnerId] = useState('')
+  // ?model=<id>&vehicle=<id> lets other staff pages deep-link here.
+  const [params, setParams] = useSearchParams()
+  const modelId = params.get('model') || ''
+  const vehicleId = params.get('vehicle') || ''
   const [deleteTarget, setDeleteTarget] = useState(null)
 
-  const ownersQuery = useQuery({
-    queryKey: ['media-owners', kind],
-    queryFn: async () => {
-      if (kind === 'model') {
-        const raw = await fetchModels(api, { page: 1, limit: 100 })
-        return modelsResponseSchema.parse(raw).models.map((m) => ({ id: m.id, label: m.name }))
-      }
-      const raw = await fetchVehicles(api, { page: 1, limit: 100 })
-      return vehiclesResponseSchema.parse(raw).vehicles.map((v) => ({
-        id: v.id,
-        label: `${v.model_name ?? 'Автомобиль'} · ${v.production_year} · ${v.exterior_color} · ${v.vin}`,
-      }))
-    },
-  })
+  const kind = vehicleId ? 'vehicle' : 'model'
+  const owner = vehicleId ? { modelId, id: vehicleId } : { id: modelId }
 
-  const mediaQuery = useQuery({
-    queryKey: ['media', kind, ownerId],
-    queryFn: () => fetchMedia(api, kind, ownerId),
-    enabled: Boolean(ownerId),
-  })
+  const modelsQuery = useModelsCatalogQuery(api, { page: 1, limit: 100 })
+  const vehiclesQuery = useModelVehiclesQuery(api, modelId)
+
+  const select = (nextModelId, nextVehicleId = '') => {
+    const next = new URLSearchParams()
+    if (nextModelId) next.set('model', nextModelId)
+    if (nextVehicleId) next.set('vehicle', nextVehicleId)
+    setParams(next)
+  }
+
+  const mediaQuery = useMediaQuery(api, kind, owner, { enabled: Boolean(modelId) })
+  const refreshCatalog = useRefreshCatalog()
 
   const refreshMedia = () => {
-    queryClient.invalidateQueries({ queryKey: ['media', kind, ownerId] })
-    queryClient.invalidateQueries({ queryKey: kind === 'model' ? ['models'] : ['vehicles'] })
-    queryClient.invalidateQueries({ queryKey: ['vehicles'] })
+    queryClient.invalidateQueries({ queryKey: mediaQueryKey(kind, owner) })
+    refreshCatalog()
   }
 
   const uploadMutation = useMutation({
-    mutationFn: (file) => uploadMedia(api, kind, ownerId, file),
+    mutationFn: (file) => uploadMedia(api, kind, owner, file),
     onSuccess: () => {
       if (fileInput.current) fileInput.current.value = ''
       refreshMedia()
@@ -73,7 +65,7 @@ export function StaffMediaPage() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (mediaId) => deleteMedia(api, kind, mediaId),
+    mutationFn: (mediaId) => deleteMedia(api, kind, owner, mediaId),
     onSuccess: () => {
       setDeleteTarget(null)
       refreshMedia()
@@ -81,66 +73,66 @@ export function StaffMediaPage() {
     onError: () => setDeleteTarget(null),
   })
 
-  const changeKind = (nextKind) => {
-    setKind(nextKind)
-    setOwnerId('')
-  }
-
-  const media = mediaQuery.data ?? []
-  const imageMedia = media.filter((item) => item.media_type === 'image')
+  const imageMedia = onlyImages(mediaQuery.data)
 
   return (
     <div>
       <PageHeader
-        kicker="Каталог"
-        title="Фотографии"
-        subtitle="У модели хранится её внешний вид, у автомобиля — фотографии конкретного экземпляра. Если у автомобиля нет своих фото, в каталоге показывается внешний вид модели."
+        kicker={t('staff.media.kicker')}
+        title={t('staff.media.title')}
+        subtitle={t('staff.media.subtitle')}
       />
 
-      <Panel title="Выбор объекта" className="mb-6">
+      <Panel title={t('staff.media.target.title')} className="mb-6">
         <div className="grid gap-x-4 md:grid-cols-2">
           <Select
-            id="media-kind"
-            label="Что фотографируем"
-            value={kind}
-            onChange={(event) => changeKind(event.target.value)}
+            id="media-model"
+            label={t('staff.media.target.model')}
+            value={modelId}
+            onChange={(event) => select(event.target.value)}
           >
-            {KIND_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{t('staff.media.target.modelPlaceholder')}</option>
+            {modelsQuery.data?.models.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
               </option>
             ))}
           </Select>
           <Select
             id="media-owner"
-            label={kind === 'model' ? 'Модель' : 'Автомобиль'}
-            value={ownerId}
-            onChange={(event) => setOwnerId(event.target.value)}
+            label={t('staff.media.target.owner')}
+            value={vehicleId}
+            disabled={!modelId}
+            onChange={(event) => select(modelId, event.target.value)}
           >
-            <option value="">Выберите…</option>
-            {ownersQuery.data?.map((owner) => (
-              <option key={owner.id} value={owner.id}>
-                {owner.label}
+            <option value="">{t('staff.media.target.modelLook')}</option>
+            {vehiclesQuery.data?.vehicles.map((vehicle) => (
+              <option key={vehicle.id} value={vehicle.id}>
+                {[vehicle.trim_name, vehicle.production_year, vehicle.exterior_color, vehicle.vin]
+                  .filter(Boolean)
+                  .join(' · ')}
               </option>
             ))}
           </Select>
         </div>
-        {ownersQuery.isError ? (
-          <Alert variant="danger">{parseApiError(ownersQuery.error).message}</Alert>
+        {modelsQuery.isError || vehiclesQuery.isError ? (
+          <Alert variant="danger">
+            {parseApiError(modelsQuery.error || vehiclesQuery.error).message}
+          </Alert>
         ) : null}
       </Panel>
 
-      {ownerId ? (
+      {modelId ? (
         <Panel
-          title="Загруженные фото"
-          description="Допустимы JPG, PNG и WEBP до 10 МБ."
+          title={t('staff.media.gallery.title')}
+          description={t('staff.media.gallery.description')}
           actions={
             <>
               <input
                 ref={fileInput}
                 id="media-file"
                 type="file"
-                accept={ACCEPTED_TYPES}
+                accept={ACCEPTED_IMAGE_TYPES}
                 className="sr-only"
                 onChange={(event) => {
                   const file = event.target.files?.[0]
@@ -148,7 +140,7 @@ export function StaffMediaPage() {
                 }}
               />
               <Button loading={uploadMutation.isPending} onClick={() => fileInput.current?.click()}>
-                Загрузить фото
+                {t('staff.media.gallery.upload')}
               </Button>
             </>
           }
@@ -166,8 +158,8 @@ export function StaffMediaPage() {
           {mediaQuery.isSuccess && !imageMedia.length ? (
             <EmptyState
               icon="box"
-              title="Фотографий пока нет"
-              description="Загрузите первое фото — оно появится в каталоге."
+              title={t('staff.media.gallery.emptyTitle')}
+              description={t('staff.media.gallery.emptyDescription')}
             />
           ) : null}
           {imageMedia.length ? (
@@ -178,17 +170,17 @@ export function StaffMediaPage() {
                   className="overflow-hidden rounded-lg border border-[var(--color-border)]"
                 >
                   <img
-                    src={resolveMediaUrl(mediaFileUrl(kind, item.id))}
+                    src={resolveMediaUrl(mediaFileUrl(kind, owner, item.id))}
                     alt={item.description || ''}
                     className="aspect-[4/3] w-full object-cover"
                     loading="lazy"
                   />
                   <div className="flex items-center justify-between gap-2 p-3">
                     <span className="truncate text-xs text-[var(--color-text-muted)]">
-                      №{item.sort_order}
+                      {t('staff.media.gallery.order', { order: item.sort_order })}
                     </span>
                     <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(item.id)}>
-                      Удалить
+                      {t('staff.media.delete')}
                     </Button>
                   </div>
                 </li>
@@ -199,16 +191,16 @@ export function StaffMediaPage() {
       ) : (
         <EmptyState
           icon="search"
-          title="Выберите объект"
-          description={`Выберите ${kind === 'model' ? 'модель' : 'автомобиль'}, чтобы управлять фотографиями.`}
+          title={t('staff.media.selectModelTitle')}
+          description={t('staff.media.selectModelDescription')}
         />
       )}
 
       <ConfirmDialog
         open={deleteTarget !== null}
-        title="Удалить фото?"
-        description="Фотография будет удалена из хранилища без возможности восстановления. Удаление доступно администраторам."
-        confirmLabel="Удалить"
+        title={t('staff.media.confirm.title')}
+        description={t('staff.media.confirm.description')}
+        confirmLabel={t('staff.media.delete')}
         destructive
         loading={deleteMutation.isPending}
         onConfirm={() => deleteMutation.mutate(deleteTarget)}
