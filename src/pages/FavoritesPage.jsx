@@ -13,6 +13,7 @@ import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
 import { Stack } from '@/shared/ui/Stack.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 export function FavoritesPage() {
   const { api } = useAuth()
@@ -32,8 +33,8 @@ export function FavoritesPage() {
     return (
       <EmptyState
         icon="heart"
-        title="Нет профиля покупателя"
-        description="Для списка избранного нужна запись покупателя."
+        title={t('account.favorites.noCustomerTitle')}
+        description={t('account.favorites.noCustomerDescription')}
       />
     )
   }
@@ -47,13 +48,13 @@ export function FavoritesPage() {
 
   return (
     <div>
-      <PageHeader kicker="Избранное" title="Сохранённые автомобили" />
+      <PageHeader kicker={t('account.favorites.kicker')} title={t('account.favorites.title')} />
       {!query.data.vehicles.length ? (
         <EmptyState
           icon="heart"
-          title="Список пуст"
-          description="Добавляйте автомобили в избранное из их карточек."
-          action={<LinkButton to={ROUTES.vehicles}>Перейти в каталог</LinkButton>}
+          title={t('account.favorites.emptyTitle')}
+          description={t('account.favorites.emptyDescription')}
+          action={<LinkButton to={ROUTES.vehicles}>{t('account.common.toCatalog')}</LinkButton>}
         />
       ) : (
         <Stack variant="grid3">

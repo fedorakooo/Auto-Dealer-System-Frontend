@@ -9,11 +9,10 @@ import {
   fetchTestDrivesByCustomer,
 } from '@/features/test-drives/testDriveService.js'
 import { testDrivesResponseSchema } from '@/features/test-drives/schemas.js'
-import { fetchVehicles } from '@/features/vehicles/vehicleService.js'
-import { vehiclesResponseSchema } from '@/features/vehicles/schemas.js'
-import { fetchDealerships } from '@/features/dealerships/dealershipService.js'
-import { dealershipsResponseSchema } from '@/features/dealerships/schemas.js'
+import { useVehicleSearchQuery } from '@/features/vehicles/hooks/useVehicleQueries.js'
+import { useDealershipsCatalogQuery } from '@/features/dealerships/hooks/useDealershipQueries.js'
 import { QK } from '@/constants/queryKeys.js'
+import { VEHICLE_IN_STOCK } from '@/constants/enums.js'
 import { parseApiError } from '@/services/api'
 import { formatDateTime } from '@/lib/format.js'
 import { Alert } from '@/shared/ui/Alert.jsx'
@@ -27,11 +26,14 @@ import { Select } from '@/shared/ui/Select.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
 import { StatusBadge } from '@/shared/ui/StatusBadge.jsx'
 import { Textarea } from '@/shared/ui/Textarea.jsx'
+import { t } from '@/shared/i18n/index.js'
+
+const VEHICLE_PARAMS = { page: 1, limit: 100, status: VEHICLE_IN_STOCK }
 
 const formSchema = z.object({
-  vehicle_id: z.string().uuid('Выберите автомобиль'),
-  dealership_id: z.coerce.number().positive('Выберите салон'),
-  requested_datetime: z.string().min(1, 'Укажите дату и время'),
+  vehicle_id: z.string().uuid({ error: () => t('account.common.chooseVehicle') }),
+  dealership_id: z.coerce.number().positive({ error: () => t('account.common.chooseDealership') }),
+  requested_datetime: z.string().min(1, { error: () => t('account.testDrives.dateTimeRequired') }),
   notes: z.string().optional(),
 })
 
@@ -41,7 +43,7 @@ export function TestDrivesPage() {
   const queryClient = useQueryClient()
 
   const testDrivesQuery = useQuery({
-    queryKey: ['test-drives', customer?.id],
+    queryKey: QK.testDrives(customer?.id),
     queryFn: async () => {
       const raw = await fetchTestDrivesByCustomer(api, customer.id)
       return testDrivesResponseSchema.parse(raw)
@@ -49,21 +51,8 @@ export function TestDrivesPage() {
     enabled: !!customer?.id,
   })
 
-  const vehiclesQuery = useQuery({
-    queryKey: QK.vehicles({ page: 1, list: 'td' }),
-    queryFn: async () => {
-      const raw = await fetchVehicles(api, { page: 1, limit: 50, is_active: true })
-      return vehiclesResponseSchema.parse(raw)
-    },
-  })
-
-  const dealershipsQuery = useQuery({
-    queryKey: QK.dealerships({ page: 1, td: 1 }),
-    queryFn: async () => {
-      const raw = await fetchDealerships(api, { page: 1, limit: 100 })
-      return dealershipsResponseSchema.parse(raw)
-    },
-  })
+  const vehiclesQuery = useVehicleSearchQuery(api, VEHICLE_PARAMS)
+  const dealershipsQuery = useDealershipsCatalogQuery(api, { page: 1, limit: 100 })
 
   const {
     register,
@@ -84,7 +73,7 @@ export function TestDrivesPage() {
     },
     onSuccess: () => {
       reset()
-      queryClient.invalidateQueries({ queryKey: ['test-drives'] })
+      queryClient.invalidateQueries({ queryKey: QK.all.testDrives })
     },
   })
 
@@ -93,8 +82,8 @@ export function TestDrivesPage() {
     return (
       <EmptyState
         icon="gauge"
-        title="Нужен профиль покупателя"
-        description="Запись на тест-драйв доступна только покупателям."
+        title={t('account.common.customerRequiredTitle')}
+        description={t('account.testDrives.customerRequired')}
       />
     )
   }
@@ -115,7 +104,7 @@ export function TestDrivesPage() {
 
   return (
     <div>
-      <PageHeader kicker="Сервис" title="Тест-драйвы" />
+      <PageHeader kicker={t('account.testDrives.kicker')} title={t('account.testDrives.title')} />
 
       {testDrives.length ? (
         <ul className="m-0 mb-10 list-none space-y-3 p-0">
@@ -135,20 +124,20 @@ export function TestDrivesPage() {
         <EmptyState
           className="mb-10"
           icon="gauge"
-          title="Заявок на тест-драйв пока нет"
-          description="Оставьте первую заявку в форме ниже."
+          title={t('account.testDrives.emptyTitle')}
+          description={t('account.testDrives.emptyDescription')}
         />
       )}
 
-      <Panel title="Новая заявка" className="max-w-xl">
+      <Panel title={t('account.testDrives.newRequest')} className="max-w-xl">
         <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
           <Select
             id="vehicle_id"
-            label="Автомобиль"
+            label={t('account.common.vehicle')}
             error={errors.vehicle_id?.message}
             {...register('vehicle_id')}
           >
-            <option value="">Выберите автомобиль</option>
+            <option value="">{t('account.common.chooseVehicle')}</option>
             {vehiclesQuery.data?.vehicles.map((vehicle) => (
               <option key={vehicle.id} value={vehicle.id}>
                 {vehicle.model_name} · {vehicle.production_year}
@@ -157,11 +146,11 @@ export function TestDrivesPage() {
           </Select>
           <Select
             id="dealership_id"
-            label="Салон"
+            label={t('account.common.dealership')}
             error={errors.dealership_id?.message}
             {...register('dealership_id')}
           >
-            <option value="">Выберите салон</option>
+            <option value="">{t('account.common.chooseDealership')}</option>
             {activeDealerships.map((dealership) => (
               <option key={dealership.id} value={dealership.id}>
                 {dealership.name}
@@ -170,18 +159,20 @@ export function TestDrivesPage() {
           </Select>
           <Input
             id="requested_datetime"
-            label="Дата и время"
+            label={t('account.common.dateTime')}
             type="datetime-local"
             error={errors.requested_datetime?.message}
             {...register('requested_datetime')}
           />
-          <Textarea id="td-notes" label="Комментарий" {...register('notes')} />
+          <Textarea id="td-notes" label={t('account.common.comment')} {...register('notes')} />
           {mutation.isError ? (
             <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
           ) : null}
-          {mutation.isSuccess ? <Alert variant="success">Заявка отправлена.</Alert> : null}
+          {mutation.isSuccess ? (
+            <Alert variant="success">{t('account.testDrives.sent')}</Alert>
+          ) : null}
           <Button type="submit" loading={mutation.isPending}>
-            Отправить заявку
+            {t('account.testDrives.submit')}
           </Button>
         </form>
       </Panel>
