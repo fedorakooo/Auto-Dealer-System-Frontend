@@ -52,6 +52,11 @@ const StaffInventoryPage = page(
   () => import('@/pages/StaffInventoryPage.jsx')
 )
 const StaffMediaPage = page('StaffMediaPage', () => import('@/pages/StaffMediaPage.jsx'))
+const StaffCatalogPage = page('StaffCatalogPage', () => import('@/pages/StaffCatalogPage.jsx'))
+const StaffDealershipsPage = page(
+  'StaffDealershipsPage',
+  () => import('@/pages/StaffDealershipsPage.jsx')
+)
 const LogsPage = page('LogsPage', () => import('@/pages/LogsPage.jsx'))
 const ForbiddenPage = page('ForbiddenPage', () => import('@/pages/ForbiddenPage.jsx'))
 const NotFoundPage = page('NotFoundPage', () => import('@/pages/NotFoundPage.jsx'))
@@ -132,7 +137,9 @@ export const router = createBrowserRouter([
                       { path: 'orders', element: wrap(<StaffOrdersPage />) },
                       { path: 'operations', element: wrap(<StaffOperationsPage />) },
                       { path: 'inventory', element: wrap(<StaffInventoryPage />) },
+                      { path: 'catalog', element: wrap(<StaffCatalogPage />) },
                       { path: 'media', element: wrap(<StaffMediaPage />) },
+                      { path: 'dealerships', element: wrap(<StaffDealershipsPage />) },
                       { path: 'logs', element: wrap(<LogsPage />) },
                     ],
                   },
