@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchModel, fetchModels } from '@/features/models/modelService.js'
-import { modelResponseSchema, modelsResponseSchema } from '@/features/models/schemas.js'
+import { fetchModel, fetchModels, fetchModelTrims } from '@/features/models/modelService.js'
+import {
+  modelResponseSchema,
+  modelsResponseSchema,
+  trimsResponseSchema,
+} from '@/features/models/schemas.js'
 import { QK } from '@/constants/queryKeys.js'
 export function useModelsCatalogQuery(
   api,
@@ -25,5 +29,15 @@ export function useModelDetailQuery(api, id) {
       return modelResponseSchema.parse(raw)
     },
     enabled: !!id,
+  })
+}
+export function useModelTrimsQuery(api, modelId) {
+  return useQuery({
+    queryKey: QK.modelTrims(modelId),
+    queryFn: async () => {
+      const raw = await fetchModelTrims(api, modelId)
+      return trimsResponseSchema.parse(raw)
+    },
+    enabled: !!modelId,
   })
 }

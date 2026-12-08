@@ -1,144 +1,125 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
-import { useCustomerRecord } from '@/features/customers/hooks/useCustomerRecord.js'
-import { createReview } from '@/features/reviews/reviewService.js'
-import { useModelDetailQuery } from '@/features/models/hooks/useModelQueries.js'
-import { useReviewsByModelQuery } from '@/features/reviews/hooks/useReviewsByModelQuery.js'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
-import { Stack } from '@/shared/ui/Stack.jsx'
-import { Button } from '@/shared/ui/Button.jsx'
-import { TextArea } from '@/shared/ui/Textarea.jsx'
-import { Spinner } from '@/shared/ui/Spinner.jsx'
-import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
+import { useModelDetailQuery, useModelTrimsQuery } from '@/features/models/hooks/useModelQueries.js'
+import { ModelStockByTrim } from '@/features/models/components/ModelStockByTrim.jsx'
+import { ModelReviewsPanel } from '@/features/reviews/components/ModelReviewsPanel.jsx'
+import { useModelVehiclesQuery } from '@/features/vehicles/hooks/useVehicleQueries.js'
 import { parseApiError } from '@/services/api'
-import { USER_ROLES } from '@/constants/roles.js'
-import { QK } from '@/constants/queryKeys.js'
-
-const reviewSchema = z.object({
-  rating: z.coerce.number().min(1).max(5),
-  title: z.string().optional(),
-  comment: z.string().optional(),
-})
+import { ROUTES } from '@/constants/routes.js'
+import { VEHICLE_IN_STOCK } from '@/constants/enums.js'
+import { formatPrice } from '@/lib/format.js'
+import { getModelPhotos } from '@/lib/photos.js'
+import { Alert } from '@/shared/ui/Alert.jsx'
+import { Breadcrumbs } from '@/shared/ui/Breadcrumbs.jsx'
+import { LinkButton } from '@/shared/ui/Button.jsx'
+import { DescriptionList } from '@/shared/ui/DescriptionList.jsx'
+import { Gallery } from '@/shared/ui/Gallery.jsx'
+import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
+import { PageHeader } from '@/shared/ui/PageHeader.jsx'
+import { Panel } from '@/shared/ui/Panel.jsx'
+import { Spinner } from '@/shared/ui/Spinner.jsx'
+import { useFeature } from '@/features/brand/brandContext.js'
+import { t } from '@/shared/i18n/index.js'
 
 export function ModelDetailPage() {
   const { id } = useParams()
-  const { api, user } = useAuth()
-  const { data: customer } = useCustomerRecord()
-  const qc = useQueryClient()
+  const { api } = useAuth()
 
-  const mq = useModelDetailQuery(api, id)
-  const rq = useReviewsByModelQuery(api, id)
+  const modelQuery = useModelDetailQuery(api, id)
+  const trimsQuery = useModelTrimsQuery(api, id)
+  const reviewsEnabled = useFeature('reviews')
+  const stockQuery = useModelVehiclesQuery(api, id, { status: VEHICLE_IN_STOCK, sort_by: 'price' })
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(reviewSchema), defaultValues: { rating: 5 } })
-
-  const revMut = useMutation({
-    mutationFn: async (values) => {
-      if (!customer) throw new Error('Нет профиля customer')
-      await createReview(api, {
-        customer_id: customer.id,
-        model_id: id,
-        rating: values.rating,
-        title: values.title || undefined,
-        comment: values.comment || undefined,
-      })
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: QK.reviewsByModel(id) })
-      reset()
-    },
-  })
-
-  if (mq.isLoading) return <Spinner />
-  if (mq.isError || !mq.data) {
-    return <ErrorFallback message={parseApiError(mq.error).message} onRetry={() => mq.refetch()} />
+  if (modelQuery.isLoading) return <Spinner />
+  if (modelQuery.isError || !modelQuery.data) {
+    return (
+      <ErrorFallback
+        message={parseApiError(modelQuery.error).message}
+        onRetry={() => modelQuery.refetch()}
+      />
+    )
   }
 
-  const m = mq.data
-  const canReview = user?.role === USER_ROLES.customer && customer
+  const model = modelQuery.data
+  const trims = trimsQuery.data?.trims ?? []
+  const years = model.production_year_end
+    ? `${model.production_year_start} — ${model.production_year_end}`
+    : model.production_year_start
+      ? t('catalog.modelDetail.sinceYear', { year: model.production_year_start })
+      : null
 
   return (
     <div>
-      <PageHeader kicker="Модель" title={m.name} />
-      <p style={{ color: 'var(--color-text-muted)', maxWidth: '40rem' }}>
-        {m.description || 'Описание появится позже.'}
-      </p>
-      <dl style={{ display: 'grid', gap: '0.5rem', marginTop: '1.5rem', fontSize: '0.9rem' }}>
-        <dt style={{ color: 'var(--color-text-muted)' }}>Привод</dt>
-        <dd style={{ margin: 0 }}>{m.drive_type || '—'}</dd>
-        <dt style={{ color: 'var(--color-text-muted)' }}>Годы производства</dt>
-        <dd style={{ margin: 0 }}>
-          {m.production_year_start}
-          {m.production_year_end ? ` — ${m.production_year_end}` : ''}
-        </dd>
-      </dl>
+      <Breadcrumbs
+        items={[{ label: t('catalog.models.title'), to: ROUTES.models }, { label: model.name }]}
+      />
+      <PageHeader
+        kicker={t('catalog.modelDetail.kicker')}
+        title={model.name}
+        subtitle={model.description || undefined}
+      />
 
-      <section style={{ marginTop: '2.5rem' }}>
-        <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Отзывы</h2>
-        {rq.isLoading ? <Spinner /> : null}
-        {rq.data?.reviews?.length ? (
-          <Stack variant="col">
-            {rq.data.reviews.map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  padding: '1rem',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: 4,
-                }}
-              >
-                <strong>{'★'.repeat(r.rating)}</strong>
-                {r.title ? <p style={{ margin: '0.5rem 0 0' }}>{r.title}</p> : null}
-                {r.comment ? <p style={{ color: 'var(--color-text-muted)' }}>{r.comment}</p> : null}
-              </div>
-            ))}
-          </Stack>
+      <div className="mb-8 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <Gallery photos={getModelPhotos(model)} alt={model.name} />
+        <Panel title={t('catalog.modelDetail.specsTitle')}>
+          <DescriptionList
+            items={[
+              {
+                label: t('catalog.modelDetail.inStock'),
+                value: model.vehicles_in_stock
+                  ? t('catalog.modelDetail.inStockValue', {
+                      count: model.vehicles_in_stock,
+                      price: formatPrice(model.min_price),
+                    })
+                  : t('catalog.modelDetail.none'),
+              },
+              {
+                label: t('catalog.modelDetail.trimsCount'),
+                value: trimsQuery.isSuccess ? trims.length : null,
+              },
+              { label: t('catalog.modelDetail.modelCode'), value: model.model_code },
+              { label: t('catalog.modelDetail.productionYears'), value: years },
+              {
+                label: t('catalog.modelDetail.status'),
+                value: model.is_in_production
+                  ? t('catalog.models.inProduction')
+                  : t('catalog.modelDetail.discontinued'),
+              },
+            ]}
+          />
+        </Panel>
+      </div>
+
+      <section aria-labelledby="model-stock" className="mb-10">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <h2 id="model-stock" className="mb-1">
+              {t('catalog.modelDetail.stockTitle')}
+            </h2>
+            <p className="mb-0 text-sm">
+              {t('catalog.modelDetail.stockSubtitle', { name: model.name })}
+            </p>
+          </div>
+          {model.vehicles_in_stock ? (
+            <LinkButton to={ROUTES.vehiclesOfModel(model.id)} variant="secondary" icon="arrowRight">
+              {t('catalog.modelDetail.openInSearch', { count: model.vehicles_in_stock })}
+            </LinkButton>
+          ) : null}
+        </div>
+        {stockQuery.isError || trimsQuery.isError ? (
+          <Alert variant="danger">
+            {parseApiError(stockQuery.error || trimsQuery.error).message}
+          </Alert>
         ) : (
-          <p style={{ color: 'var(--color-text-muted)' }}>Пока нет отзывов.</p>
+          <ModelStockByTrim
+            trims={trims}
+            vehicles={stockQuery.data?.vehicles ?? []}
+            loading={stockQuery.isLoading || trimsQuery.isLoading}
+          />
         )}
-
-        {canReview ? (
-          <form
-            style={{ marginTop: '1.5rem', maxWidth: 400 }}
-            onSubmit={handleSubmit((v) => revMut.mutate(v))}
-          >
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                fontSize: '0.75rem',
-                textTransform: 'uppercase',
-              }}
-            >
-              Оценка 1–5
-              <input
-                type="number"
-                min={1}
-                max={5}
-                style={{ marginLeft: '0.5rem', width: 60 }}
-                {...register('rating')}
-              />
-            </label>
-            {errors.rating ? <p className="form-error">{errors.rating.message}</p> : null}
-            <TextArea id="rev-title" label="Заголовок" {...register('title')} />
-            <TextArea id="rev-comment" label="Комментарий" {...register('comment')} />
-            {revMut.isError ? (
-              <p className="form-error">{parseApiError(revMut.error).message}</p>
-            ) : null}
-            <Button type="submit" disabled={isSubmitting || revMut.isPending}>
-              Отправить отзыв
-            </Button>
-          </form>
-        ) : null}
       </section>
+
+      {reviewsEnabled ? <ModelReviewsPanel modelId={id} /> : null}
     </div>
   )
 }

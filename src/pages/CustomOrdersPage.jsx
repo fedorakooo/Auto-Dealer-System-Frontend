@@ -1,35 +1,41 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useCustomerRecord } from '@/features/customers/hooks/useCustomerRecord.js'
 import {
-  fetchCustomOrdersByCustomer,
   createCustomOrder,
+  fetchCustomOrdersByCustomer,
 } from '@/features/custom-orders/customOrderService.js'
 import { customOrdersResponseSchema } from '@/features/custom-orders/schemas.js'
-import { fetchModels } from '@/features/models/modelService.js'
-import { modelsResponseSchema } from '@/features/models/schemas.js'
-import { fetchModel } from '@/features/models/modelService.js'
-import { modelResponseSchema } from '@/features/models/schemas.js'
-import { fetchDealerships } from '@/features/dealerships/dealershipService.js'
-import { dealershipsResponseSchema } from '@/features/dealerships/schemas.js'
+import {
+  useModelTrimsQuery,
+  useModelsCatalogQuery,
+} from '@/features/models/hooks/useModelQueries.js'
+import { useDealershipsCatalogQuery } from '@/features/dealerships/hooks/useDealershipQueries.js'
 import { QK } from '@/constants/queryKeys.js'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
-import { Button } from '@/shared/ui/Button.jsx'
-import { Select } from '@/shared/ui/Select.jsx'
-import { Input } from '@/shared/ui/Input.jsx'
-import { TextArea } from '@/shared/ui/Textarea.jsx'
-import { Spinner } from '@/shared/ui/Spinner.jsx'
-import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { parseApiError } from '@/services/api'
+import { Alert } from '@/shared/ui/Alert.jsx'
+import { Button } from '@/shared/ui/Button.jsx'
+import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
+import { Input } from '@/shared/ui/Input.jsx'
+import { PageHeader } from '@/shared/ui/PageHeader.jsx'
+import { Panel } from '@/shared/ui/Panel.jsx'
+import { Select } from '@/shared/ui/Select.jsx'
+import { Spinner } from '@/shared/ui/Spinner.jsx'
+import { StatusBadge } from '@/shared/ui/StatusBadge.jsx'
+import { Textarea } from '@/shared/ui/Textarea.jsx'
+import { t } from '@/shared/i18n/index.js'
 
 const formSchema = z.object({
-  model_id: z.string().uuid(),
-  dealership_id: z.coerce.number(),
-  exterior_color: z.string().min(1),
+  model_id: z.string().uuid({ error: () => t('account.customOrders.chooseModel') }),
+  trim_id: z.string().uuid({ error: () => t('account.customOrders.chooseTrim') }),
+  dealership_id: z.coerce.number().positive({ error: () => t('account.common.chooseDealership') }),
+  exterior_color: z
+    .string()
+    .min(1, { error: () => t('account.customOrders.exteriorColorRequired') }),
   interior_color: z.string().optional(),
   estimated_price: z.string().optional(),
   notes: z.string().optional(),
@@ -37,11 +43,11 @@ const formSchema = z.object({
 
 export function CustomOrdersPage() {
   const { api } = useAuth()
-  const { data: customer, isLoading: cl } = useCustomerRecord()
-  const qc = useQueryClient()
+  const { data: customer, isLoading: customerLoading } = useCustomerRecord()
+  const queryClient = useQueryClient()
 
-  const cq = useQuery({
-    queryKey: ['custom-orders', customer?.id],
+  const ordersQuery = useQuery({
+    queryKey: QK.customOrders(customer?.id),
     queryFn: async () => {
       const raw = await fetchCustomOrdersByCustomer(api, customer.id)
       return customOrdersResponseSchema.parse(raw)
@@ -49,121 +55,168 @@ export function CustomOrdersPage() {
     enabled: !!customer?.id,
   })
 
-  const mq = useQuery({
-    queryKey: QK.models({ page: 1, co: 1 }),
-    queryFn: async () => {
-      const raw = await fetchModels(api, { page: 1, limit: 100 })
-      return modelsResponseSchema.parse(raw)
-    },
-  })
+  const modelsQuery = useModelsCatalogQuery(api, { page: 1, limit: 100 })
+  const dealershipsQuery = useDealershipsCatalogQuery(api, { page: 1, limit: 100 })
 
-  const dq = useQuery({
-    queryKey: QK.dealerships({ page: 1, co: 1 }),
-    queryFn: async () => {
-      const raw = await fetchDealerships(api, { page: 1, limit: 100 })
-      return dealershipsResponseSchema.parse(raw)
-    },
-  })
-
-  const { register, handleSubmit, control } = useForm({ resolver: zodResolver(formSchema) })
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(formSchema) })
   const modelId = useWatch({ control, name: 'model_id' })
 
-  const modelQ = useQuery({
-    queryKey: QK.model(modelId),
-    queryFn: async () => {
-      const raw = await fetchModel(api, modelId)
-      return modelResponseSchema.parse(raw)
-    },
-    enabled: !!modelId,
-  })
+  const trimsQuery = useModelTrimsQuery(api, modelId)
 
-  const mut = useMutation({
+  const mutation = useMutation({
     mutationFn: async (values) => {
-      const m = modelQ.data
-      if (!m || !customer) throw new Error('Выберите модель')
+      if (!customer) throw new Error(t('account.customOrders.customerNotFound'))
       await createCustomOrder(api, {
         customer_id: customer.id,
         dealership_id: values.dealership_id,
-        model_id: values.model_id,
-        engine_id: m.engine_id,
-        transmission_id: m.transmission_id,
+        trim_id: values.trim_id,
         exterior_color: values.exterior_color,
         interior_color: values.interior_color || null,
         estimated_price: values.estimated_price ? values.estimated_price : null,
         notes: values.notes || null,
       })
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['custom-orders'] }),
+    onSuccess: () => {
+      reset()
+      queryClient.invalidateQueries({ queryKey: QK.all.customOrders })
+    },
   })
 
-  if (cl) return <Spinner />
-  if (!customer) return <EmptyState title="Нужен профиль покупателя" />
+  if (customerLoading) return <Spinner />
+  if (!customer) {
+    return (
+      <EmptyState
+        icon="key"
+        title={t('account.common.customerRequiredTitle')}
+        description={t('account.customOrders.customerRequired')}
+      />
+    )
+  }
 
-  if (cq.isLoading) return <Spinner />
-  if (cq.isError)
-    return <ErrorFallback message={parseApiError(cq.error).message} onRetry={() => cq.refetch()} />
+  if (ordersQuery.isLoading) return <Spinner />
+  if (ordersQuery.isError) {
+    return (
+      <ErrorFallback
+        message={parseApiError(ordersQuery.error).message}
+        onRetry={() => ordersQuery.refetch()}
+      />
+    )
+  }
+
+  const orders = ordersQuery.data.custom_orders
+  const activeDealerships =
+    dealershipsQuery.data?.dealerships.filter((dealership) => dealership.is_active !== false) ?? []
 
   return (
     <div>
-      <PageHeader kicker="Индивидуальный заказ" title="Кастомные заказы" />
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {cq.data.custom_orders.map((o) => (
-          <li
-            key={o.id}
-            style={{
-              padding: '0.75rem',
-              marginBottom: '0.5rem',
-              border: '1px solid var(--color-border)',
-              borderRadius: 4,
-            }}
-          >
-            {o.status} · {o.exterior_color}
-          </li>
-        ))}
-      </ul>
+      <PageHeader
+        kicker={t('account.customOrders.kicker')}
+        title={t('account.customOrders.title')}
+        subtitle={t('account.customOrders.subtitle')}
+      />
 
-      <section style={{ marginTop: '2rem', maxWidth: 440 }}>
-        <h2 style={{ fontSize: '1rem', marginBottom: '1rem' }}>Новый заказ</h2>
-        <form onSubmit={handleSubmit((v) => mut.mutate(v))}>
-          <Select id="model_id" label="Модель" error={undefined} {...register('model_id')}>
-            <option value="">—</option>
-            {mq.data?.models.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
+      {orders.length ? (
+        <ul className="m-0 mb-10 list-none space-y-3 p-0">
+          {orders.map((order) => (
+            <li
+              key={order.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-card)]"
+            >
+              <span className="font-medium text-[var(--color-text)]">{order.exterior_color}</span>
+              <StatusBadge status={order.status} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          className="mb-10"
+          icon="key"
+          title={t('account.customOrders.emptyTitle')}
+          description={t('account.customOrders.emptyDescription')}
+        />
+      )}
+
+      <Panel title={t('account.customOrders.newOrder')} className="max-w-xl">
+        <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
+          <Select
+            id="model_id"
+            label={t('account.customOrders.model')}
+            error={errors.model_id?.message}
+            {...register('model_id')}
+          >
+            <option value="">{t('account.customOrders.chooseModel')}</option>
+            {modelsQuery.data?.models.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
               </option>
             ))}
           </Select>
-          <Select id="dealership_id" label="Салон" {...register('dealership_id')}>
-            <option value="">—</option>
-            {dq.data?.dealerships
-              .filter((d) => d.is_active !== false)
-              .map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
+          <Select
+            id="dealership_id"
+            label={t('account.common.dealership')}
+            error={errors.dealership_id?.message}
+            {...register('dealership_id')}
+          >
+            <option value="">{t('account.common.chooseDealership')}</option>
+            {activeDealerships.map((dealership) => (
+              <option key={dealership.id} value={dealership.id}>
+                {dealership.name}
+              </option>
+            ))}
           </Select>
-          {modelQ.data ? (
-            <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-              Двигатель / КПП: {modelQ.data.engine_id} / {modelQ.data.transmission_id} (из модели)
-            </p>
-          ) : null}
-          <Input id="exterior_color" label="Цвет кузова" {...register('exterior_color')} />
-          <Input id="interior_color" label="Цвет салона" {...register('interior_color')} />
+          <Select
+            id="trim_id"
+            label={t('account.customOrders.trim')}
+            error={errors.trim_id?.message}
+            disabled={!trimsQuery.data?.trims.length}
+            {...register('trim_id')}
+          >
+            <option value="">{t('account.customOrders.chooseTrim')}</option>
+            {trimsQuery.data?.trims.map((trim) => (
+              <option key={trim.id} value={trim.id}>
+                {trim.name}
+              </option>
+            ))}
+          </Select>
+          <Input
+            id="exterior_color"
+            label={t('account.customOrders.exteriorColor')}
+            error={errors.exterior_color?.message}
+            {...register('exterior_color')}
+          />
+          <Input
+            id="interior_color"
+            label={t('account.customOrders.interiorColor')}
+            {...register('interior_color')}
+          />
           <Input
             id="estimated_price"
-            label="Ориентировочная цена"
+            label={t('account.customOrders.estimatedPrice')}
+            inputMode="decimal"
             {...register('estimated_price')}
           />
-          <TextArea id="co-notes" label="Примечания" {...register('notes')} />
-          {mut.isError ? (
-            <p className="form-error">{parseApiError(mut.error).message}</p>
+          <Textarea id="co-notes" label={t('account.customOrders.notes')} {...register('notes')} />
+          {mutation.isError ? (
+            <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
           ) : null}
-          <Button type="submit" disabled={mut.isPending || !modelQ.data}>
-            Отправить
+          {mutation.isSuccess ? (
+            <Alert variant="success">{t('account.customOrders.sent')}</Alert>
+          ) : null}
+          <Button
+            type="submit"
+            loading={mutation.isPending}
+            disabled={!trimsQuery.data?.trims.length}
+          >
+            {t('account.customOrders.submit')}
           </Button>
         </form>
-      </section>
+      </Panel>
     </div>
   )
 }

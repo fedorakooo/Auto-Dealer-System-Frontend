@@ -1,34 +1,76 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
-import { useVehiclesCatalogQuery } from '@/features/vehicles/hooks/useVehicleQueries.js'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
-import { Stack } from '@/shared/ui/Stack.jsx'
-import { Spinner } from '@/shared/ui/Spinner.jsx'
-import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
-import { EmptyState } from '@/shared/ui/EmptyState.jsx'
+import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
+import { StockModelGrid } from '@/features/models/components/StockModelGrid.jsx'
+import {
+  VEHICLES_PAGE_SIZE,
+  useVehiclesCatalogQuery,
+} from '@/features/vehicles/hooks/useVehicleQueries.js'
 import { VehicleCard } from '@/features/vehicles/components/VehicleCard.jsx'
-import { Button } from '@/shared/ui/Button.jsx'
+import { SORT_OPTIONS, describeFilter } from '@/constants/catalog.js'
+import { lookupFilterOptions } from '@/features/lookups/lookups.js'
+import { useLookupsQuery } from '@/features/lookups/hooks/useLookupsQuery.js'
+import { ROUTES } from '@/constants/routes.js'
 import { parseApiError } from '@/services/api'
-import { Input } from '@/shared/ui/Input.jsx'
+import { Button } from '@/shared/ui/Button.jsx'
+import { CardGridSkeleton } from '@/shared/ui/Skeleton.jsx'
+import { EmptyState } from '@/shared/ui/EmptyState.jsx'
+import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
+import { Icon } from '@/shared/ui/Icon.jsx'
+import { PageHeader } from '@/shared/ui/PageHeader.jsx'
+import { Pagination } from '@/shared/ui/Pagination.jsx'
 import { Select } from '@/shared/ui/Select.jsx'
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue.js'
+import { Stack } from '@/shared/ui/Stack.jsx'
+import { t } from '@/shared/i18n/index.js'
+
+const FILTER_SELECTS = [
+  { name: 'body_type', id: 'catalog-body', labelKey: 'body', emptyKey: 'all' },
+  { name: 'fuel_type', id: 'catalog-fuel', labelKey: 'fuel', emptyKey: 'all' },
+  {
+    name: 'transmission_type',
+    id: 'catalog-transmission',
+    labelKey: 'transmission',
+    emptyKey: 'all',
+  },
+  {
+    name: 'sort_by',
+    id: 'catalog-sort',
+    labelKey: 'sort',
+    options: SORT_OPTIONS,
+    emptyKey: 'defaultSort',
+  },
+]
 
 export function VehiclesPage() {
   const { api } = useAuth()
   const [params, setParams] = useSearchParams()
   const page = Number(params.get('page') || '1') || 1
-  const search = params.get('model_name') || ''
-  const deferredSearch = useDebouncedValue(search, 300)
-  const filters = {
+  const modelId = params.get('model_id') || ''
+
+  const modelsQuery = useModelsCatalogQuery(api, { page: 1, limit: 100, sort_by: 'name' })
+  const lookupOptions = lookupFilterOptions(useLookupsQuery(api).data)
+  const query = useVehiclesCatalogQuery(api, {
     page,
-    model_name: deferredSearch || undefined,
+    model_id: modelId || undefined,
+    model_name: params.get('model_name') || undefined,
     body_type: params.get('body_type') || undefined,
     fuel_type: params.get('fuel_type') || undefined,
     transmission_type: params.get('transmission_type') || undefined,
     sort_by: params.get('sort_by') || undefined,
-  }
+  })
 
-  const q = useVehiclesCatalogQuery(api, filters)
+  const models = modelsQuery.data?.models ?? []
+  const stockedModels = models.filter((model) => model.vehicles_in_stock > 0)
+  const modelName = (id) => models.find((model) => model.id === id)?.name ?? '…'
+  const filterLabel = (key, value) =>
+    key === 'model_id'
+      ? t('catalog.filters.modelChip', { name: modelName(value) })
+      : describeFilter(key, value, lookupOptions)
+
+  const activeFilters = [...params.entries()].filter(([key]) => key !== 'page' && key !== 'view')
+  // Like brand stock locators, an unfiltered visit starts by picking a model.
+  const pickModelFirst = !activeFilters.length && params.get('view') !== 'all'
+
   const setFilter = (name, value) => {
     const next = new URLSearchParams(params)
     if (value) next.set(name, value)
@@ -37,74 +79,157 @@ export function VehiclesPage() {
     setParams(next)
   }
 
-  if (q.isLoading) return <Spinner />
-  if (q.isError) {
-    return <ErrorFallback message={parseApiError(q.error).message} onRetry={() => q.refetch()} />
-  }
+  const resetFilters = () => setParams({ view: 'all' })
 
-  const { vehicles, total } = q.data
-  const totalPages = Math.max(1, Math.ceil(total / 12))
+  const vehicles = query.data?.vehicles ?? []
+  const total = query.data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / VEHICLES_PAGE_SIZE))
 
   return (
     <div>
       <PageHeader
-        kicker="Каталог"
-        title="Автомобили в наличии"
-        subtitle="Подбор по каталогу с актуальными ценами и характеристиками."
+        kicker={t('catalog.vehicles.kicker')}
+        title={t('catalog.vehicles.title')}
+        subtitle={t('catalog.vehicles.subtitle')}
+        actions={
+          query.isSuccess && !pickModelFirst ? (
+            <p className="mb-0 text-sm text-[var(--color-text-muted)]" aria-live="polite">
+              {t('catalog.vehicles.found')}{' '}
+              <strong className="text-[var(--color-text)]">{total}</strong>
+            </p>
+          ) : null
+        }
       />
-      <section className="mb-4 grid gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 md:grid-cols-2 xl:grid-cols-5" aria-label="Фильтры каталога">
-        <Input id="catalog-search" className="mb-0" label="Поиск по модели" value={search} onChange={(e) => setFilter('model_name', e.target.value)} placeholder="Название модели" />
-        <Select id="catalog-body" className="mb-0" label="Кузов" value={params.get('body_type') || ''} onChange={(e) => setFilter('body_type', e.target.value)}><option value="">Все</option><option value="sedan">Седан</option><option value="suv">SUV</option><option value="hatchback">Хэтчбек</option></Select>
-        <Select id="catalog-fuel" className="mb-0" label="Топливо" value={params.get('fuel_type') || ''} onChange={(e) => setFilter('fuel_type', e.target.value)}><option value="">Все</option><option value="petrol">Бензин</option><option value="diesel">Дизель</option><option value="electric">Электро</option><option value="hybrid">Гибрид</option></Select>
-        <Select id="catalog-transmission" className="mb-0" label="Трансмиссия" value={params.get('transmission_type') || ''} onChange={(e) => setFilter('transmission_type', e.target.value)}><option value="">Все</option><option value="automatic">Автомат</option><option value="manual">Механика</option></Select>
-        <Select id="catalog-sort" className="mb-0" label="Сортировка" value={params.get('sort_by') || ''} onChange={(e) => setFilter('sort_by', e.target.value)}><option value="">По умолчанию</option><option value="price">Цена</option><option value="production_year">Год выпуска</option></Select>
+
+      <section
+        className="mb-4 grid gap-x-4 gap-y-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-panel)] md:grid-cols-2 xl:grid-cols-5"
+        aria-label={t('catalog.filters.aria')}
+      >
+        <Select
+          id="catalog-model"
+          label={t('catalog.filters.model')}
+          value={modelId}
+          onChange={(event) => setFilter('model_id', event.target.value)}
+        >
+          <option value="">{t('catalog.filters.allModels')}</option>
+          {stockedModels.map((model) => (
+            <option key={model.id} value={model.id}>
+              {model.name} ({model.vehicles_in_stock})
+            </option>
+          ))}
+        </Select>
+        {FILTER_SELECTS.map((filter) => (
+          <Select
+            key={filter.name}
+            id={filter.id}
+            label={t(`catalog.filters.${filter.labelKey}`)}
+            value={params.get(filter.name) || ''}
+            onChange={(event) => setFilter(filter.name, event.target.value)}
+          >
+            <option value="">{t(`catalog.filters.${filter.emptyKey}`)}</option>
+            {(filter.options ?? lookupOptions[filter.name]).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        ))}
       </section>
-      {[...params.entries()].filter(([key]) => key !== 'page').length ? (
-        <div className="mb-6 flex flex-wrap items-center gap-2" aria-label="Активные фильтры">
-          {[...params.entries()].filter(([key]) => key !== 'page').map(([key, value]) => (
-            <button key={key} type="button" className="rounded-full bg-[var(--color-neutral-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]" onClick={() => setFilter(key, '')} aria-label={`Сбросить фильтр: ${value}`}>
-              {value} ×
+
+      {activeFilters.length ? (
+        <div
+          className="mb-6 flex flex-wrap items-center gap-2"
+          aria-label={t('catalog.filters.activeAria')}
+        >
+          {activeFilters.map(([key, value]) => (
+            <button
+              key={key}
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+              onClick={() => setFilter(key, '')}
+              aria-label={t('catalog.filters.resetOne', { label: filterLabel(key, value) })}
+            >
+              {filterLabel(key, value)}
+              <Icon name="close" className="h-3 w-3" />
             </button>
           ))}
-          <Button type="button" variant="ghost" size="sm" onClick={() => setParams({ page: '1' })}>Сбросить фильтры</Button>
+          <Button variant="ghost" size="sm" onClick={resetFilters}>
+            {t('catalog.filters.resetAll')}
+          </Button>
+          {modelId ? (
+            <Link to={ROUTES.modelDetail(modelId)} className="link ml-auto text-sm">
+              {t('catalog.vehicles.aboutModel', { name: modelName(modelId) })}
+            </Link>
+          ) : null}
         </div>
       ) : null}
-      {!vehicles.length ? (
-        <EmptyState title="Нет позиций" description="Измените фильтры или зайдите позже." action={<Button type="button" variant="secondary" onClick={() => setParams({ page: '1' })}>Сбросить фильтры</Button>} />
-      ) : (
-        <>
-          <Stack variant="grid3">
-            {vehicles.map((v) => (
-              <VehicleCard key={v.id} vehicle={v} />
-            ))}
-          </Stack>
-          <div
-            style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem' }}
-          >
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={page <= 1}
-              onClick={() => setFilter('page', String(page - 1))}
-            >
-              Назад
-            </Button>
-            <span
-              style={{ alignSelf: 'center', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}
-            >
-              Стр. {page} / {totalPages}
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={page >= totalPages}
-              onClick={() => setFilter('page', String(page + 1))}
-            >
-              Вперёд
+
+      {pickModelFirst ? (
+        <section aria-labelledby="stock-models">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <h2 id="stock-models" className="mb-0 text-xl">
+              {t('catalog.vehicles.pickModel')}
+            </h2>
+            <Button variant="secondary" size="sm" onClick={() => setFilter('view', 'all')}>
+              {t('catalog.vehicles.allVehicles')}
+              {query.isSuccess ? ` (${total})` : ''}
             </Button>
           </div>
-        </>
-      )}
+          {modelsQuery.isLoading ? <CardGridSkeleton /> : null}
+          {modelsQuery.isError ? (
+            <ErrorFallback
+              message={parseApiError(modelsQuery.error).message}
+              onRetry={() => modelsQuery.refetch()}
+            />
+          ) : null}
+          {modelsQuery.isSuccess && !stockedModels.length ? (
+            <EmptyState
+              icon="car"
+              title={t('catalog.vehicles.noStockTitle')}
+              description={t('catalog.vehicles.noStockDescription')}
+            />
+          ) : null}
+          <StockModelGrid models={stockedModels} />
+        </section>
+      ) : null}
+
+      {!pickModelFirst && query.isLoading ? <CardGridSkeleton /> : null}
+      {!pickModelFirst && query.isError ? (
+        <ErrorFallback
+          message={parseApiError(query.error).message}
+          onRetry={() => query.refetch()}
+        />
+      ) : null}
+
+      {!pickModelFirst && query.isSuccess && !vehicles.length ? (
+        <EmptyState
+          icon="search"
+          title={t('catalog.vehicles.nothingFoundTitle')}
+          description={t('catalog.vehicles.nothingFoundDescription')}
+          action={
+            activeFilters.length ? (
+              <Button variant="secondary" onClick={resetFilters}>
+                {t('catalog.filters.reset')}
+              </Button>
+            ) : null
+          }
+        />
+      ) : null}
+
+      {!pickModelFirst && query.isSuccess && vehicles.length ? (
+        <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
+          <Stack variant="grid3">
+            {vehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            ))}
+          </Stack>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(next) => setFilter('page', String(next))}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }
