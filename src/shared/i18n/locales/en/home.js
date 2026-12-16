@@ -10,12 +10,10 @@ export default {
     modelsCta: 'Explore the range',
     promos: {
       inspection: { title: 'Spring check-up', subtitle: 'Maintenance and diagnostics' },
-      stock: { title: 'Cars in stock', subtitle: 'Find yours in one visit' },
       testDrive: { title: 'Test drive', subtitle: 'Book online' },
     },
   },
   intro: {
-    kicker: 'Designed for you',
     title: 'From choosing to servicing',
     benefits: {
       search: {
@@ -33,7 +31,6 @@ export default {
     },
   },
   quickTiles: {
-    kicker: 'Start here',
     title: 'Choose your path',
     description: 'Three quick ways to find a car and plan your visit.',
     tiles: {

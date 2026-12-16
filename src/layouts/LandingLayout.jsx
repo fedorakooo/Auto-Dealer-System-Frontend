@@ -8,7 +8,7 @@ export function LandingLayout() {
       <a href="#main-content" className="skip-link">
         {t('layout.skipToContent')}
       </a>
-      <Navbar variant="minimal" />
+      <Navbar />
       <main id="main-content" className="flex-1" tabIndex="-1">
         <Outlet />
       </main>

@@ -16,7 +16,7 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onCancel} title={title}>
-      {description ? <p className="text-sm">{description}</p> : null}
+      {description ? <p className="text-sm wrap-anywhere">{description}</p> : null}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onCancel}>
           {cancelLabel}

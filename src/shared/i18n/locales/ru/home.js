@@ -10,12 +10,10 @@ export default {
     modelsCta: 'Изучить модельный ряд',
     promos: {
       inspection: { title: 'Весенняя проверка', subtitle: 'Профилактика и диагностика' },
-      stock: { title: 'Авто в наличии', subtitle: 'Подбор за один визит' },
       testDrive: { title: 'Тест-драйв', subtitle: 'Запись онлайн' },
     },
   },
   intro: {
-    kicker: 'Продумано для вас',
     title: 'От выбора до сервисного визита',
     benefits: {
       search: {
@@ -33,7 +31,6 @@ export default {
     },
   },
   quickTiles: {
-    kicker: 'Начните отсюда',
     title: 'Выберите свой маршрут',
     description: 'Три быстрых сценария для поиска автомобиля и планирования визита.',
     tiles: {

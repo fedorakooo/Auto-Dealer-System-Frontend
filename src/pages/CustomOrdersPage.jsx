@@ -88,135 +88,137 @@ export function CustomOrdersPage() {
     },
   })
 
-  if (customerLoading) return <Spinner />
-  if (!customer) {
-    return (
-      <EmptyState
-        icon="key"
-        title={t('account.common.customerRequiredTitle')}
-        description={t('account.customOrders.customerRequired')}
-      />
-    )
-  }
-
-  if (ordersQuery.isLoading) return <Spinner />
-  if (ordersQuery.isError) {
-    return (
-      <ErrorFallback
-        message={parseApiError(ordersQuery.error).message}
-        onRetry={() => ordersQuery.refetch()}
-      />
-    )
-  }
-
-  const orders = ordersQuery.data.custom_orders
+  const orders = ordersQuery.data?.custom_orders ?? []
   const activeDealerships =
     dealershipsQuery.data?.dealerships.filter((dealership) => dealership.is_active !== false) ?? []
 
   return (
     <div>
       <PageHeader
-        kicker={t('account.customOrders.kicker')}
         title={t('account.customOrders.title')}
         subtitle={t('account.customOrders.subtitle')}
       />
-
-      {orders.length ? (
-        <ul className="m-0 mb-10 list-none space-y-3 p-0">
-          {orders.map((order) => (
-            <li
-              key={order.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-card)]"
-            >
-              <span className="font-medium text-[var(--color-text)]">{order.exterior_color}</span>
-              <StatusBadge status={order.status} />
-            </li>
-          ))}
-        </ul>
-      ) : (
+      {customerLoading || (customer && ordersQuery.isLoading) ? (
+        <Spinner />
+      ) : !customer ? (
         <EmptyState
-          className="mb-10"
           icon="key"
-          title={t('account.customOrders.emptyTitle')}
-          description={t('account.customOrders.emptyDescription')}
+          title={t('account.common.customerRequiredTitle')}
+          description={t('account.customOrders.customerRequired')}
         />
-      )}
+      ) : ordersQuery.isError ? (
+        <ErrorFallback
+          message={parseApiError(ordersQuery.error).message}
+          onRetry={() => ordersQuery.refetch()}
+        />
+      ) : (
+        <>
+          {orders.length ? (
+            <Panel padded={false} className="mb-6 sm:mb-8">
+              <ul className="m-0 list-none divide-y divide-[var(--color-border)] p-0">
+                {orders.map((order) => (
+                  <li
+                    key={order.id}
+                    className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6"
+                  >
+                    <span className="min-w-0 font-medium wrap-anywhere text-[var(--color-text)]">
+                      {order.exterior_color}
+                    </span>
+                    <StatusBadge status={order.status} />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : (
+            <EmptyState
+              className="mb-6 sm:mb-8"
+              icon="key"
+              title={t('account.customOrders.emptyTitle')}
+              description={t('account.customOrders.emptyDescription')}
+            />
+          )}
 
-      <Panel title={t('account.customOrders.newOrder')} className="max-w-xl">
-        <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
-          <Select
-            id="model_id"
-            label={t('account.customOrders.model')}
-            error={errors.model_id?.message}
-            {...register('model_id')}
-          >
-            <option value="">{t('account.customOrders.chooseModel')}</option>
-            {modelsQuery.data?.models.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            id="dealership_id"
-            label={t('account.common.dealership')}
-            error={errors.dealership_id?.message}
-            {...register('dealership_id')}
-          >
-            <option value="">{t('account.common.chooseDealership')}</option>
-            {activeDealerships.map((dealership) => (
-              <option key={dealership.id} value={dealership.id}>
-                {dealership.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            id="trim_id"
-            label={t('account.customOrders.trim')}
-            error={errors.trim_id?.message}
-            disabled={!trimsQuery.data?.trims.length}
-            {...register('trim_id')}
-          >
-            <option value="">{t('account.customOrders.chooseTrim')}</option>
-            {trimsQuery.data?.trims.map((trim) => (
-              <option key={trim.id} value={trim.id}>
-                {trim.name}
-              </option>
-            ))}
-          </Select>
-          <Input
-            id="exterior_color"
-            label={t('account.customOrders.exteriorColor')}
-            error={errors.exterior_color?.message}
-            {...register('exterior_color')}
-          />
-          <Input
-            id="interior_color"
-            label={t('account.customOrders.interiorColor')}
-            {...register('interior_color')}
-          />
-          <Input
-            id="estimated_price"
-            label={t('account.customOrders.estimatedPrice')}
-            inputMode="decimal"
-            {...register('estimated_price')}
-          />
-          <Textarea id="co-notes" label={t('account.customOrders.notes')} {...register('notes')} />
-          {mutation.isError ? (
-            <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
-          ) : null}
-          {mutation.isSuccess ? (
-            <Alert variant="success">{t('account.customOrders.sent')}</Alert>
-          ) : null}
-          <Button
-            type="submit"
-            loading={mutation.isPending}
-            disabled={!trimsQuery.data?.trims.length}
-          >
-            {t('account.customOrders.submit')}
-          </Button>
-        </form>
-      </Panel>
+          <Panel title={t('account.customOrders.newOrder')} className="max-w-xl">
+            <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
+              <Select
+                id="model_id"
+                label={t('account.customOrders.model')}
+                error={errors.model_id?.message}
+                {...register('model_id')}
+              >
+                <option value="">{t('account.customOrders.chooseModel')}</option>
+                {modelsQuery.data?.models.map((model) => (
+                  <option key={model.id} value={model.id}>
+                    {model.name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                id="dealership_id"
+                label={t('account.common.dealership')}
+                error={errors.dealership_id?.message}
+                {...register('dealership_id')}
+              >
+                <option value="">{t('account.common.chooseDealership')}</option>
+                {activeDealerships.map((dealership) => (
+                  <option key={dealership.id} value={dealership.id}>
+                    {dealership.name}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                id="trim_id"
+                label={t('account.customOrders.trim')}
+                error={errors.trim_id?.message}
+                disabled={!trimsQuery.data?.trims.length}
+                {...register('trim_id')}
+              >
+                <option value="">{t('account.customOrders.chooseTrim')}</option>
+                {trimsQuery.data?.trims.map((trim) => (
+                  <option key={trim.id} value={trim.id}>
+                    {trim.name}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                id="exterior_color"
+                label={t('account.customOrders.exteriorColor')}
+                error={errors.exterior_color?.message}
+                {...register('exterior_color')}
+              />
+              <Input
+                id="interior_color"
+                label={t('account.customOrders.interiorColor')}
+                {...register('interior_color')}
+              />
+              <Input
+                id="estimated_price"
+                label={t('account.customOrders.estimatedPrice')}
+                inputMode="decimal"
+                {...register('estimated_price')}
+              />
+              <Textarea
+                id="co-notes"
+                label={t('account.customOrders.notes')}
+                {...register('notes')}
+              />
+              {mutation.isError ? (
+                <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
+              ) : null}
+              {mutation.isSuccess ? (
+                <Alert variant="success">{t('account.customOrders.sent')}</Alert>
+              ) : null}
+              <Button
+                type="submit"
+                loading={mutation.isPending}
+                disabled={!trimsQuery.data?.trims.length}
+              >
+                {t('account.customOrders.submit')}
+              </Button>
+            </form>
+          </Panel>
+        </>
+      )}
     </div>
   )
 }

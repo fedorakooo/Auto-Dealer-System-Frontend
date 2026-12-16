@@ -4,8 +4,7 @@ import clsx from 'clsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
 import { t } from '@/shared/i18n/index.js'
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]'
 
 export function Modal({ open, onClose, title, children, className }) {
   const dialogRef = useRef(null)
@@ -29,8 +28,17 @@ export function Modal({ open, onClose, title, children, className }) {
     if (!open) return
     const dialog = dialogRef.current
     const previouslyFocused = document.activeElement
-    const focusable = () => [...dialog.querySelectorAll(FOCUSABLE)]
-    focusable()[0]?.focus()
+    const focusable = () =>
+      [...dialog.querySelectorAll(FOCUSABLE)].filter(
+        (element) =>
+          element.tabIndex >= 0 &&
+          !element.matches(':disabled') &&
+          !element.closest('[inert]') &&
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility === 'visible'
+      )
+    const focusInside = () => (focusable()[0] ?? dialog).focus()
+    focusInside()
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -39,10 +47,13 @@ export function Modal({ open, onClose, title, children, className }) {
       }
       if (event.key !== 'Tab') return
       const elements = focusable()
-      if (!elements.length) return
       const first = elements[0]
       const last = elements[elements.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
+      if (!first || !dialog.contains(document.activeElement) || document.activeElement === dialog) {
+        event.preventDefault()
+        const next = (event.shiftKey ? last : first) ?? dialog
+        next.focus()
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -51,37 +62,48 @@ export function Modal({ open, onClose, title, children, className }) {
       }
     }
 
-    dialog.addEventListener('keydown', onKeyDown)
+    const keepFocusInside = (event) => {
+      if (!dialog.contains(event.target)) focusInside()
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('focusin', keepFocusInside)
     return () => {
-      dialog.removeEventListener('keydown', onKeyDown)
-      previouslyFocused?.focus?.()
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('focusin', keepFocusInside)
+      if (previouslyFocused?.isConnected) previouslyFocused.focus()
     }
   }, [open])
 
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
       <button
         type="button"
         tabIndex={-1}
-        className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/55"
         aria-label={t('common.actions.close')}
         onClick={onClose}
       />
       <div
         ref={dialogRef}
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : t('common.dialog.label')}
         className={clsx(
-          'relative z-10 max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-2xl',
+          'relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg min-w-0 overflow-auto border border-[var(--color-control-border)] bg-[var(--color-surface)] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] sm:p-6',
           className
         )}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
           {title ? (
-            <h2 id={titleId} className="mb-0 text-lg font-semibold text-[var(--color-text)]">
+            <h2
+              id={titleId}
+              className="mb-0 min-w-0 text-lg font-medium wrap-anywhere text-[var(--color-text)]"
+            >
               {title}
             </h2>
           ) : (
@@ -91,7 +113,7 @@ export function Modal({ open, onClose, title, children, className }) {
             type="button"
             onClick={onClose}
             aria-label={t('common.dialog.close')}
-            className="-mt-1 -mr-1 inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
           >
             <Icon name="close" />
           </button>

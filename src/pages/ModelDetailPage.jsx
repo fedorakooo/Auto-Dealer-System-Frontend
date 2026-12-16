@@ -53,13 +53,9 @@ export function ModelDetailPage() {
       <Breadcrumbs
         items={[{ label: t('catalog.models.title'), to: ROUTES.models }, { label: model.name }]}
       />
-      <PageHeader
-        kicker={t('catalog.modelDetail.kicker')}
-        title={model.name}
-        subtitle={model.description || undefined}
-      />
+      <PageHeader title={model.name} subtitle={model.description || undefined} />
 
-      <div className="mb-8 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+      <div className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
         <Gallery photos={getModelPhotos(model)} alt={model.name} />
         <Panel title={t('catalog.modelDetail.specsTitle')}>
           <DescriptionList
@@ -87,25 +83,23 @@ export function ModelDetailPage() {
               },
             ]}
           />
+          {model.vehicles_in_stock ? (
+            <LinkButton
+              to={ROUTES.vehiclesOfModel(model.id)}
+              variant="secondary"
+              icon="arrowRight"
+              className="mt-4"
+            >
+              {t('catalog.modelDetail.openInSearch', { count: model.vehicles_in_stock })}
+            </LinkButton>
+          ) : null}
         </Panel>
       </div>
 
       <section aria-labelledby="model-stock" className="mb-10">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h2 id="model-stock" className="mb-1">
-              {t('catalog.modelDetail.stockTitle')}
-            </h2>
-            <p className="mb-0 text-sm">
-              {t('catalog.modelDetail.stockSubtitle', { name: model.name })}
-            </p>
-          </div>
-          {model.vehicles_in_stock ? (
-            <LinkButton to={ROUTES.vehiclesOfModel(model.id)} variant="secondary" icon="arrowRight">
-              {t('catalog.modelDetail.openInSearch', { count: model.vehicles_in_stock })}
-            </LinkButton>
-          ) : null}
-        </div>
+        <h2 id="model-stock" className="mb-4 text-xl font-medium tracking-tight">
+          {t('catalog.modelDetail.stockTitle')}
+        </h2>
         {stockQuery.isError || trimsQuery.isError ? (
           <Alert variant="danger">
             {parseApiError(stockQuery.error || trimsQuery.error).message}

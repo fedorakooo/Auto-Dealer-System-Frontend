@@ -23,6 +23,7 @@ export function StaffModelList({ query, selectedId, onSelect }) {
       <div className="px-4 pt-4">
         <Input
           id="catalog-model-search"
+          className="min-w-0"
           label={t('staff.catalog.modelSearch')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -35,7 +36,7 @@ export function StaffModelList({ query, selectedId, onSelect }) {
         </div>
       ) : null}
       <ul
-        className="m-0 max-h-[32rem] list-none overflow-y-auto p-2"
+        className="m-0 max-h-[24rem] list-none divide-y divide-[var(--color-border)] overflow-y-auto p-2 lg:max-h-[32rem]"
         aria-label={t('staff.catalog.models')}
       >
         {models.map((item) => (
@@ -45,14 +46,17 @@ export function StaffModelList({ query, selectedId, onSelect }) {
               aria-current={item.id === selectedId ? 'true' : undefined}
               onClick={() => onSelect(item.id)}
               className={clsx(
-                'flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors',
+                'flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 border-l-2 border-transparent px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-colors',
                 item.id === selectedId
-                  ? 'bg-[var(--color-accent-subtle)] font-semibold text-[var(--color-text)]'
+                  ? 'border-l-[var(--color-primary)] bg-[var(--color-surface-subtle)] font-semibold text-[var(--color-text)]'
                   : 'text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]'
               )}
             >
-              <span className="truncate">{item.name}</span>
-              <Badge tone={item.vehicles_in_stock ? 'info' : 'neutral'}>
+              <span className="min-w-0 wrap-anywhere">{item.name}</span>
+              <Badge
+                className="shrink-0 tabular-nums"
+                tone={item.vehicles_in_stock ? 'info' : 'neutral'}
+              >
                 {item.vehicles_in_stock}
               </Badge>
             </button>

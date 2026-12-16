@@ -11,15 +11,18 @@ import { t } from '@/shared/i18n/index.js'
 export function VehicleCard({ vehicle, showModel = true }) {
   const { cover, coverIsModelPhoto } = getVehiclePhotos(vehicle)
   const title = vehicle.model_name || t('catalog.vehicle')
+  const specifications = [vehicle.production_year, vehicle.exterior_color]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
-    <Card interactive className="group flex h-full flex-col">
+    <Card className="group flex h-full flex-col rounded-none! shadow-none! focus-within:ring-2 focus-within:ring-[var(--color-focus)]">
       <CardMedia className="relative aspect-[16/10] overflow-hidden">
         {cover ? (
           <img
             src={cover}
             alt=""
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+            className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
             loading="lazy"
           />
         ) : (
@@ -33,38 +36,47 @@ export function VehicleCard({ vehicle, showModel = true }) {
           </Badge>
         ) : null}
       </CardMedia>
-      <CardBody className="flex flex-1 flex-col px-5 py-4">
-        {showModel && vehicle.model_id ? (
-          <p className="mb-1 text-xs text-[var(--color-text-muted)]">
-            {/* `relative z-10` lifts the model link above the card-wide vehicle link. */}
-            <Link to={ROUTES.modelDetail(vehicle.model_id)} className="link relative z-10">
-              {vehicle.model_name || t('catalog.vehicleCard.model')}
-            </Link>
-            {vehicle.trim_name ? ` › ${vehicle.trim_name}` : ''}
-          </p>
-        ) : null}
-        <h3 className="mb-1 text-base font-semibold text-[var(--color-text)]">
+      <CardBody className="flex flex-1 flex-col">
+        <h3 className="mb-1 text-lg font-semibold wrap-anywhere text-[var(--color-text)]">
           <Link
             to={ROUTES.vehicleDetail(vehicle.model_id, vehicle.id)}
-            className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:outline-none"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:underline!"
           >
             {title}
           </Link>
         </h3>
-        <p className="mb-4 text-sm text-[var(--color-text-muted)]">
-          {vehicle.production_year} · {vehicle.exterior_color}
-        </p>
-        <div className="mt-auto flex items-end justify-between gap-3">
-          <p className="mb-0 text-lg font-semibold tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
-            {formatPrice(vehicle.price)}
+        {showModel && vehicle.trim_name ? (
+          <p className="mb-1 text-sm font-medium wrap-anywhere">{vehicle.trim_name}</p>
+        ) : null}
+        {specifications ? (
+          <p className="mb-1 text-sm wrap-anywhere text-[var(--color-text-muted)]">
+            {specifications}
           </p>
-          <span
-            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
+        ) : null}
+        {showModel && vehicle.model_id ? (
+          <Link
+            to={ROUTES.modelDetail(vehicle.model_id)}
+            className="link relative z-10 mt-1 inline-flex min-h-6 items-center self-start rounded-sm text-sm wrap-anywhere"
           >
-            {t('catalog.vehicleCard.details')}
-            <Icon name="arrowRight" className="h-4 w-4" />
-          </span>
+            {t('catalog.vehicles.aboutModel', { name: title })}
+          </Link>
+        ) : null}
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border)] pt-3">
+            <p className="mb-0 min-w-0 text-xl font-semibold tracking-tight wrap-anywhere [font-variant-numeric:tabular-nums]">
+              {formatPrice(vehicle.price)}
+            </p>
+            <span
+              className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)]"
+              aria-hidden="true"
+            >
+              {t('catalog.vehicleCard.details')}
+              <Icon
+                name="arrowRight"
+                className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+              />
+            </span>
+          </div>
         </div>
       </CardBody>
     </Card>

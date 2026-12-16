@@ -4,6 +4,7 @@ export default {
   loading: 'Loading',
   loadingEllipsis: 'Loading…',
   noData: 'No data',
+  table: 'Data table',
   breadcrumbs: 'Breadcrumb',
   rating: 'Rated {value} out of {max}',
   actions: {
@@ -13,7 +14,7 @@ export default {
     retry: 'Try again',
     toHome: 'Go to home page',
   },
-  dialog: { close: 'Close dialog' },
+  dialog: { label: 'Dialog', close: 'Close dialog' },
   toast: { close: 'Dismiss notification' },
   password: { show: 'Show password', hide: 'Hide password' },
   gallery: { noPhoto: 'No photo available', showPhoto: 'Show photo {index} of {total}' },

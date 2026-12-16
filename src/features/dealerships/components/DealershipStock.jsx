@@ -30,7 +30,7 @@ export function DealershipStock({ dealershipId }) {
 
   return (
     <section aria-labelledby="dealership-stock" className="mb-8">
-      <h2 id="dealership-stock" className="mb-4 text-lg">
+      <h2 id="dealership-stock" className="mb-4 text-xl font-medium tracking-tight wrap-anywhere">
         {total
           ? t('dealerships.detail.stockWithCount', { count: total })
           : t('dealerships.detail.stock')}

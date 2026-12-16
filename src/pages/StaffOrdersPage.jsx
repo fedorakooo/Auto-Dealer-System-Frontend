@@ -55,7 +55,7 @@ export function StaffOrdersPage() {
     {
       key: 'final_price',
       header: t('staff.orders.columns.amount'),
-      className: '[font-variant-numeric:tabular-nums]',
+      className: 'tabular-nums',
       render: (order) => formatPrice(order.final_price),
     },
     {
@@ -65,7 +65,7 @@ export function StaffOrdersPage() {
       render: (order) => (
         <Select
           id={`order-status-${order.id}`}
-          className="mb-0"
+          className="min-w-0"
           label={<span className="sr-only">{t('staff.orders.statusLabel', { id: order.id })}</span>}
           value={order.status}
           disabled={mutation.isPending}
@@ -83,11 +83,7 @@ export function StaffOrdersPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.orders.kicker')}
-        title={t('staff.orders.title')}
-        subtitle={t('staff.orders.subtitle')}
-      />
+      <PageHeader title={t('staff.orders.title')} subtitle={t('staff.orders.subtitle')} />
       {mutation.isError ? (
         <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
       ) : null}

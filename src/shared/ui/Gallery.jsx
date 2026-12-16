@@ -8,28 +8,23 @@ export function Gallery({ photos, alt, className }) {
   const [selected, setSelected] = useState(0)
   const active = Math.min(selected, Math.max(photos.length - 1, 0))
 
-  if (!photos.length) {
-    return (
-      <div
-        className={clsx(
-          'grid aspect-[16/10] w-full place-items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-slate-300',
-          className
-        )}
-        role="img"
-        aria-label={t('common.gallery.noPhoto')}
-      >
-        <Icon name="car" className="h-24 w-24" />
-      </div>
-    )
-  }
-
   return (
-    <div className={className}>
-      <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
-        <img src={photos[active]} alt={alt} className="aspect-[16/10] w-full object-cover" />
+    <div className={clsx('min-w-0', className)}>
+      <div className="aspect-[16/10] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
+        {photos.length ? (
+          <img src={photos[active]} alt={alt} className="h-full! w-full object-cover" />
+        ) : (
+          <div
+            className="grid h-full place-items-center text-[var(--color-text-muted)]"
+            role="img"
+            aria-label={t('common.gallery.noPhoto')}
+          >
+            <Icon name="car" className="size-12" />
+          </div>
+        )}
       </div>
       {photos.length > 1 ? (
-        <ul className="m-0 mt-3 grid list-none grid-cols-4 gap-3 p-0 sm:grid-cols-5">
+        <ul className="m-0 mt-3 grid list-none grid-cols-[repeat(auto-fill,minmax(3.75rem,5rem))] gap-3 p-0">
           {photos.map((photo, index) => (
             <li key={photo}>
               <button
@@ -39,18 +34,18 @@ export function Gallery({ photos, alt, className }) {
                   index: index + 1,
                   total: photos.length,
                 })}
-                aria-current={index === active}
+                aria-pressed={index === active}
                 className={clsx(
-                  'block w-full overflow-hidden rounded-lg border-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
+                  'block w-full cursor-pointer border-2 p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
                   index === active
-                    ? 'border-[var(--color-accent)]'
-                    : 'border-transparent opacity-70 hover:opacity-100'
+                    ? 'border-[var(--color-accent-strong)]'
+                    : 'border-transparent hover:border-[var(--color-control-border)]'
                 )}
               >
                 <img
                   src={photo}
                   alt=""
-                  className="aspect-[4/3] w-full object-cover"
+                  className="aspect-[4/3] min-h-11 w-full object-cover"
                   loading="lazy"
                 />
               </button>

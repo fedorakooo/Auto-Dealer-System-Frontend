@@ -121,7 +121,7 @@ export default {
   inventory: {
     kicker: 'Warehouse',
     title: 'Parts, stock and reservations',
-    subtitle: 'Reservations need explicit confirmation and are validated by the backend.',
+    subtitle: 'Check the dealership and quantity before confirming a reservation.',
     columns: {
       part: 'Part',
       quantity: 'In stock',

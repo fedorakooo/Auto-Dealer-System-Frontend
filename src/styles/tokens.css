@@ -7,6 +7,11 @@
   --color-border-strong: #cbd5e1;
   --color-text: #0f172a;
   --color-text-muted: #475569;
+  --color-control-border: color-mix(
+    in srgb,
+    var(--color-text-muted) 68%,
+    var(--color-border-strong)
+  );
   --color-primary: #1e293b;
   --color-primary-hover: #334155;
   --color-on-primary: #ffffff;

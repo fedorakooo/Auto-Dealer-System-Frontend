@@ -16,7 +16,7 @@ function ReviewComments({ review, dealershipName, currentUserId, canManage, onDe
         <li
           key={comment.id}
           className={clsx(
-            'rounded-lg p-3 text-sm',
+            'min-w-0 p-3 text-sm wrap-anywhere',
             comment.is_official
               ? 'bg-[var(--color-info-subtle)]'
               : 'bg-[var(--color-surface-subtle)]'
@@ -35,7 +35,7 @@ function ReviewComments({ review, dealershipName, currentUserId, canManage, onDe
             {comment.author_user_id === currentUserId || canManage ? (
               <button
                 type="button"
-                className="ml-auto text-xs text-[var(--color-text-muted)] hover:text-[var(--color-danger)]"
+                className="ml-auto min-h-8 px-2 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-danger)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
                 onClick={() =>
                   onDelete({ type: 'comment', reviewId: review.id, commentId: comment.id })
                 }
@@ -74,7 +74,7 @@ function ReplyForm({ reviewId, asDealership, submitting, onSubmit, onCancel }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" size="sm" loading={submitting} disabled={!text.trim()}>
           {t('dealerships.reviews.send')}
         </Button>
@@ -116,7 +116,7 @@ export function DealershipReviewItem({
   return (
     <li
       className={clsx(
-        'rounded-xl border p-5',
+        'min-w-0 border p-3 wrap-anywhere sm:p-5',
         review.is_hidden
           ? 'border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]'
           : 'border-[var(--color-border)] bg-[var(--color-surface)]'

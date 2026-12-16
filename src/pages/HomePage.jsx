@@ -9,8 +9,8 @@ export function HomePage() {
   return (
     <>
       <HomeHeroPromoStrip />
-      <HomeIntro />
       <HomeQuickTiles />
+      <HomeIntro />
       <HomeServiceStrip />
     </>
   )

@@ -10,7 +10,10 @@ export function Breadcrumbs({ items }) {
         {items.map((item, index) => {
           const last = index === items.length - 1
           return (
-            <li key={item.label} className="flex items-center gap-1.5">
+            <li
+              key={item.label}
+              className="flex max-w-full min-w-0 items-center gap-1.5 wrap-anywhere"
+            >
               {item.to && !last ? (
                 <Link to={item.to} className="hover:text-[var(--color-text)] hover:underline">
                   {item.label}

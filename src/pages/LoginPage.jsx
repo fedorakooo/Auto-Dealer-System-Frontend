@@ -48,7 +48,6 @@ export function LoginPage() {
   return (
     <AuthCard
       title={t('auth.login.title')}
-      subtitle={t('auth.login.subtitle')}
       footer={
         <>
           {t('auth.login.noAccount')}{' '}
@@ -81,7 +80,7 @@ export function LoginPage() {
         </Button>
       </form>
       {isDev || brand.demo.show_login_hint ? (
-        <p className="mt-6 mb-0 rounded-lg bg-[var(--color-surface-subtle)] p-3 text-xs leading-5">
+        <p className="mt-6 mb-0 border-l-2 border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3 text-xs leading-5 wrap-anywhere">
           {t('auth.login.demoHintStart')}
           <code>employees.yaml</code>
           {t('auth.login.demoHintMiddle')}

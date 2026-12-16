@@ -12,14 +12,14 @@ export function RouteErrorFallback() {
         : String(err)
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-xl font-semibold text-[var(--color-text)]">
+    <main className="mx-auto flex min-h-[50vh] max-w-2xl flex-col items-start justify-center gap-4 px-4">
+      <h1 className="mb-0 w-full border-b border-[var(--color-border)] pb-4 text-3xl font-medium tracking-tight wrap-anywhere text-[var(--color-text)]">
         {t('common.errors.routeError')}
       </h1>
-      <p className="max-w-md text-sm text-[var(--color-text-muted)]">{message}</p>
+      <p className="max-w-full text-sm wrap-anywhere text-[var(--color-text-muted)]">{message}</p>
       <Button type="button" onClick={() => window.location.assign('/')}>
         {t('common.actions.toHome')}
       </Button>
-    </div>
+    </main>
   )
 }

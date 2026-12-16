@@ -4,6 +4,7 @@ export default {
   loading: 'Загрузка',
   loadingEllipsis: 'Загрузка…',
   noData: 'Нет данных',
+  table: 'Таблица данных',
   breadcrumbs: 'Навигационная цепочка',
   rating: 'Оценка {value} из {max}',
   actions: {
@@ -13,7 +14,7 @@ export default {
     retry: 'Повторить',
     toHome: 'На главную',
   },
-  dialog: { close: 'Закрыть диалог' },
+  dialog: { label: 'Диалоговое окно', close: 'Закрыть диалог' },
   toast: { close: 'Закрыть уведомление' },
   password: { show: 'Показать пароль', hide: 'Скрыть пароль' },
   gallery: { noPhoto: 'Фото отсутствует', showPhoto: 'Показать фото {index} из {total}' },

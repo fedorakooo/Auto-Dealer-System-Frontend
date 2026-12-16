@@ -90,10 +90,11 @@ export function VehicleFormModal({
       <form
         noValidate
         onSubmit={handleSubmit((values) => onSubmit(values, { statusChanged }))}
-        className="grid gap-x-4 sm:grid-cols-2"
+        className="grid gap-3 sm:grid-cols-2"
       >
         <Select
           id="vehicle-trim"
+          className="min-w-0"
           label={t('staff.vehicleForm.trim')}
           required
           error={errors.trim_id?.message}
@@ -107,6 +108,7 @@ export function VehicleFormModal({
         </Select>
         <Select
           id="vehicle-dealership"
+          className="min-w-0"
           label={t('staff.vehicleForm.dealership')}
           required
           error={errors.dealership_id?.message}
@@ -124,13 +126,14 @@ export function VehicleFormModal({
           label="VIN"
           required
           autoComplete="off"
-          className="sm:col-span-2"
+          className="min-w-0 sm:col-span-2"
           inputClassName="font-mono uppercase"
           error={errors.vin?.message}
           {...register('vin')}
         />
         <Input
           id="vehicle-year"
+          className="min-w-0"
           label={t('staff.vehicleForm.year')}
           inputMode="numeric"
           required
@@ -139,6 +142,7 @@ export function VehicleFormModal({
         />
         <Input
           id="vehicle-price"
+          className="min-w-0"
           label={t('price.withCurrency', { currency: getCurrency() })}
           inputMode="decimal"
           required
@@ -147,6 +151,7 @@ export function VehicleFormModal({
         />
         <Input
           id="vehicle-exterior"
+          className="min-w-0"
           label={t('staff.vehicleForm.exteriorColor')}
           required
           error={errors.exterior_color?.message}
@@ -154,12 +159,14 @@ export function VehicleFormModal({
         />
         <Input
           id="vehicle-interior"
+          className="min-w-0"
           label={t('staff.vehicleForm.interiorColor')}
           error={errors.interior_color?.message}
           {...register('interior_color')}
         />
         <Select
           id="vehicle-status"
+          className="min-w-0"
           label={t('staff.vehicleForm.status')}
           disabled={lockedStatus}
           hint={lockedStatus ? t('staff.vehicleForm.statusLocked') : undefined}
@@ -175,6 +182,7 @@ export function VehicleFormModal({
         {statusChanged ? (
           <Input
             id="vehicle-status-reason"
+            className="min-w-0"
             label={t('staff.vehicleForm.statusReason')}
             error={errors.status_reason?.message}
             {...register('status_reason')}
@@ -186,7 +194,7 @@ export function VehicleFormModal({
             <Alert variant="danger">{error}</Alert>
           </div>
         ) : null}
-        <div className="mt-2 flex justify-end gap-3 sm:col-span-2">
+        <div className="mt-1 flex flex-wrap justify-end gap-2 border-t border-[var(--color-border)] pt-3 sm:col-span-2">
           <Button variant="secondary" onClick={onClose}>
             {t('staff.vehicleForm.cancel')}
           </Button>

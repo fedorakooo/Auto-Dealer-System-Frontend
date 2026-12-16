@@ -89,34 +89,34 @@ export function StaffOperationsPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.operations.kicker')}
-        title={t('staff.operations.title')}
-        subtitle={t('staff.operations.subtitle')}
-      />
+      <PageHeader title={t('staff.operations.title')} />
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
         <Panel title={t('staff.operations.payment.title')}>
           <form
             onSubmit={paymentForm.handleSubmit((values) => paymentMutation.mutate(values))}
             noValidate
+            className="grid gap-3"
           >
             <Input
               id="payment-order"
+              className="min-w-0"
               label={t('staff.operations.payment.orderId')}
               error={paymentErrors.order_id?.message}
               {...paymentForm.register('order_id')}
             />
             <Input
               id="payment-amount"
+              className="min-w-0"
               label={t('staff.operations.payment.amount')}
               inputMode="decimal"
               error={paymentErrors.amount?.message}
               {...paymentForm.register('amount')}
             />
-            <div className="grid gap-x-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Select
                 id="payment-method"
+                className="min-w-0"
                 label={t('staff.operations.payment.method')}
                 error={paymentErrors.method?.message}
                 {...paymentForm.register('method')}
@@ -129,6 +129,7 @@ export function StaffOperationsPage() {
               </Select>
               <Select
                 id="payment-status"
+                className="min-w-0"
                 label={t('staff.operations.payment.status')}
                 error={paymentErrors.status?.message}
                 {...paymentForm.register('status')}
@@ -142,6 +143,7 @@ export function StaffOperationsPage() {
             </div>
             <Input
               id="payment-reference"
+              className="min-w-0"
               label={t('staff.operations.payment.reference')}
               {...paymentForm.register('external_reference')}
             />
@@ -151,7 +153,11 @@ export function StaffOperationsPage() {
             {paymentMutation.isSuccess ? (
               <Alert variant="success">{t('staff.operations.payment.success')}</Alert>
             ) : null}
-            <Button type="submit" loading={paymentMutation.isPending}>
+            <Button
+              type="submit"
+              className="justify-self-start"
+              loading={paymentMutation.isPending}
+            >
               {paymentMutation.isPending
                 ? t('staff.operations.payment.saving')
                 : t('staff.operations.payment.submit')}
@@ -167,7 +173,7 @@ export function StaffOperationsPage() {
         </Panel>
       </div>
 
-      <Panel title={t('staff.operations.appointments.title')} className="mt-6">
+      <Panel title={t('staff.operations.appointments.title')} className="mt-5">
         {appointmentsQuery.isLoading ? <Spinner /> : null}
         {appointmentsQuery.isError ? (
           <Alert variant="danger">{parseApiError(appointmentsQuery.error).message}</Alert>
@@ -183,17 +189,19 @@ export function StaffOperationsPage() {
             {appointments.map((appointment) => (
               <li
                 key={appointment.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 py-2 first:pt-0 last:pb-0"
               >
-                <span className="font-medium text-[var(--color-text)]">
-                  {appointment.requested_datetime
-                    ? formatDateTime(appointment.requested_datetime)
-                    : appointment.id}
-                </span>
-                <StatusBadge status={appointment.status} />
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="min-w-0 text-sm font-medium wrap-anywhere text-[var(--color-text)]">
+                    {appointment.requested_datetime
+                      ? formatDateTime(appointment.requested_datetime)
+                      : appointment.id}
+                  </span>
+                  <StatusBadge status={appointment.status} />
+                </div>
                 <Select
                   id={`appointment-status-${appointment.id}`}
-                  className="mb-0 w-52"
+                  className="w-full min-w-0 sm:w-52"
                   label={
                     <span className="sr-only">
                       {t('staff.operations.appointments.changeStatus')}
