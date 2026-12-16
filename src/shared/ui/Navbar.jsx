@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import clsx from 'clsx'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
@@ -12,24 +12,34 @@ import { Icon } from '@/shared/ui/Icon.jsx'
 import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher.jsx'
 import { t } from '@/shared/i18n/index.js'
 
-const linkClass = ({ isActive }) =>
+const utilityClass =
+  'inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium hover:bg-[var(--color-surface-subtle)]'
+
+const desktopLinkClass = ({ isActive }) =>
   clsx(
-    'relative rounded-md px-3 py-2 text-sm font-medium transition-colors after:absolute after:right-3 after:bottom-0 after:left-3 after:h-px after:origin-left after:bg-[var(--color-accent)] after:transition-transform',
+    'relative inline-flex items-center px-2.5 text-sm whitespace-nowrap hover:text-[var(--color-text)] focus-visible:-outline-offset-2!',
     isActive
-      ? 'font-semibold text-white after:scale-x-100'
-      : 'text-[var(--color-on-primary-muted)] after:scale-x-0 hover:text-white'
+      ? 'font-semibold text-[var(--color-text)] after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-[var(--color-accent-strong)]'
+      : 'font-medium text-[var(--color-text-muted)]'
   )
 
-const ghostActionClass =
-  'inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-white transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+const mobileLinkClass = ({ isActive }) =>
+  clsx(
+    'flex min-h-12 items-center border-b border-[var(--color-border)] px-1 text-base',
+    isActive
+      ? 'font-semibold text-[var(--color-accent-strong)]'
+      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]'
+  )
 
-export function Navbar({ variant = 'default' }) {
+export function Navbar() {
   const { user, logout } = useAuth()
   const { contacts } = useBrand()
   const { pathname } = useLocation()
   const staff = Boolean(user && canAccessStaff(user.role))
   const mobileOpen = useUiStore((s) => s.mobileMenuOpen)
   const setMobileMenuOpen = useUiStore((s) => s.setMobileMenuOpen)
+  const menuButton = useRef(null)
+  const phoneLabel = contacts.phone_display || contacts.phone
 
   const links = [
     ...PUBLIC_NAV,
@@ -44,112 +54,129 @@ export function Navbar({ variant = 'default' }) {
   useEffect(() => {
     if (!mobileOpen) return
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMobileMenuOpen(false)
+      menuButton.current?.focus()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen, setMobileMenuOpen])
 
-  return (
-    <header
-      className={clsx(
-        'app-navbar sticky top-0 z-40 border-b border-white/10 bg-[color:rgba(15,23,42,0.96)] text-white backdrop-blur-xl',
-        variant === 'minimal' && 'border-transparent'
-      )}
-    >
-      <div className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Brand />
+  const closeMenu = () => {
+    setMobileMenuOpen(false)
+    menuButton.current?.focus()
+  }
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('layout.header.mainMenu')}>
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]">
+      <div className="mx-auto flex min-h-[var(--header-height)] max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 xl:gap-4">
+        <Brand appearance="masthead" className="max-w-56" showTagline={false} alwaysShowName />
+
+        <nav
+          className="hidden min-h-[var(--header-height)] items-stretch xl:flex"
+          aria-label={t('layout.header.mainMenu')}
+        >
           {links.map((item) => (
-            <NavLink key={item.to} to={item.to} className={linkClass}>
+            <NavLink key={item.to} to={item.to} className={desktopLinkClass}>
               {t(item.labelKey)}
             </NavLink>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher />
-          {contacts.phone ? (
-            <a
-              href={`tel:${contacts.phone}`}
-              className="hidden items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-[var(--color-on-primary-muted)] transition hover:text-white xl:inline-flex"
-            >
-              <Icon name="phone" className="h-4 w-4" />
-              {contacts.phone_display || contacts.phone}
-            </a>
-          ) : null}
-          {user ? (
-            <>
-              <span
-                className="hidden max-w-[160px] truncate text-xs text-[var(--color-on-primary-muted)] lg:inline"
-                title={user.email}
+          <div className="hidden items-center border-l border-[var(--color-border)] pl-2 xl:flex">
+            {contacts.phone ? (
+              <a
+                href={`tel:${contacts.phone}`}
+                className={clsx(utilityClass, 'min-w-11 justify-center')}
+                aria-label={phoneLabel}
+                title={phoneLabel}
               >
-                {user.email}
-              </span>
-              <button type="button" className={ghostActionClass} onClick={() => logout()}>
-                <Icon name="logout" className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('layout.header.logout')}</span>
-                <span className="sr-only sm:hidden">{t('layout.header.logout')}</span>
+                <Icon name="phone" className="size-4" />
+              </a>
+            ) : null}
+            {user ? (
+              <button
+                type="button"
+                className={clsx(utilityClass, 'cursor-pointer')}
+                onClick={logout}
+              >
+                {t('layout.header.logout')}
               </button>
-            </>
-          ) : (
-            <>
-              <Link to={ROUTES.login} className={ghostActionClass}>
-                {t('layout.header.login')}
-              </Link>
-              <Link
-                to={ROUTES.register}
-                className="hidden min-h-11 items-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:inline-flex"
-              >
-                {t('layout.header.register')}
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link to={ROUTES.login} className={utilityClass}>
+                  {t('layout.header.login')}
+                </Link>
+                <Link to={ROUTES.register} className={utilityClass}>
+                  {t('layout.header.register')}
+                </Link>
+              </>
+            )}
+          </div>
           <button
+            ref={menuButton}
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/20 text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
+            className={clsx(
+              utilityClass,
+              'min-w-11 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)] xl:hidden'
+            )}
             aria-label={mobileOpen ? t('layout.header.closeMenu') : t('layout.header.openMenu')}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMobileMenuOpen(!mobileOpen)}
           >
-            <Icon name={mobileOpen ? 'close' : 'menu'} />
+            <Icon name={mobileOpen ? 'close' : 'menu'} className="size-5 shrink-0" />
+            <span className="hidden min-[360px]:inline">{t('layout.header.menu')}</span>
           </button>
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div
-          id="mobile-navigation"
-          className="border-t border-white/10 bg-[var(--color-primary)] px-4 py-4 shadow-xl lg:hidden"
-        >
-          <nav className="flex flex-col gap-1 text-sm" aria-label={t('layout.header.mobileMenu')}>
+      <div
+        id="mobile-navigation"
+        hidden={!mobileOpen}
+        className="max-h-[calc(100dvh-var(--header-height)-1px)] overflow-y-auto overscroll-contain border-t border-[var(--color-border)] xl:hidden"
+      >
+        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6 lg:px-8">
+          <nav aria-label={t('layout.header.mobileMenu')}>
             {links.map((item) => (
-              <NavLink key={item.to} to={item.to} className={linkClass}>
+              <NavLink key={item.to} to={item.to} className={mobileLinkClass} onClick={closeMenu}>
                 {t(item.labelKey)}
               </NavLink>
             ))}
-            {user ? null : (
-              <Link
-                to={ROUTES.register}
-                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--color-accent)] px-4 text-sm font-semibold text-white hover:text-white"
-              >
-                {t('layout.header.register')}
-              </Link>
-            )}
-            {contacts.phone ? (
-              <a
-                href={`tel:${contacts.phone}`}
-                className="mt-3 flex items-center justify-center gap-2 border-t border-white/10 pt-4 text-sm font-medium text-white"
-              >
-                <Icon name="phone" className="h-4 w-4" />
-                {contacts.phone_display || contacts.phone}
-              </a>
-            ) : null}
           </nav>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2">
+            {user ? (
+              <button
+                type="button"
+                className={clsx(utilityClass, 'cursor-pointer')}
+                onClick={() => {
+                  closeMenu()
+                  logout()
+                }}
+              >
+                {t('layout.header.logout')}
+              </button>
+            ) : (
+              <>
+                <Link to={ROUTES.login} className={utilityClass} onClick={closeMenu}>
+                  {t('layout.header.login')}
+                </Link>
+                <Link to={ROUTES.register} className={utilityClass} onClick={closeMenu}>
+                  {t('layout.header.register')}
+                </Link>
+              </>
+            )}
+          </div>
+          {contacts.phone ? (
+            <a href={`tel:${contacts.phone}`} className={utilityClass}>
+              <Icon name="phone" className="size-4 shrink-0" />
+              {phoneLabel}
+            </a>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </header>
   )
 }

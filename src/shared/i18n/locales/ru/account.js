@@ -1,7 +1,6 @@
 /** Customer account pages (agent: account). */
 export default {
   common: {
-    kicker: 'Кабинет',
     toCatalog: 'Перейти в каталог',
     customerRequiredTitle: 'Нужен профиль покупателя',
     vehicle: 'Автомобиль',
@@ -26,14 +25,12 @@ export default {
     save: 'Сохранить',
   },
   orders: {
-    kicker: 'Покупки',
     title: 'Заказы автомобилей',
     emptyTitle: 'Заказов пока нет',
     emptyDescription: 'Оформите заказ из карточки автомобиля.',
     dealership: 'салон #{id}',
   },
   favorites: {
-    kicker: 'Избранное',
     title: 'Сохранённые автомобили',
     noCustomerTitle: 'Нет профиля покупателя',
     noCustomerDescription: 'Для списка избранного нужна запись покупателя.',
@@ -41,7 +38,6 @@ export default {
     emptyDescription: 'Добавляйте автомобили в избранное из их карточек.',
   },
   testDrives: {
-    kicker: 'Сервис',
     title: 'Тест-драйвы',
     customerRequired: 'Запись на тест-драйв доступна только покупателям.',
     emptyTitle: 'Заявок на тест-драйв пока нет',
@@ -52,7 +48,6 @@ export default {
     submit: 'Отправить заявку',
   },
   customOrders: {
-    kicker: 'Индивидуальный заказ',
     title: 'Заказ по вашей конфигурации',
     subtitle: 'Выберите модель, комплектацию и цвет — мы передадим заявку на завод.',
     customerRequired: 'Индивидуальные заказы доступны только покупателям.',
@@ -73,9 +68,7 @@ export default {
     submit: 'Отправить заказ',
   },
   service: {
-    kicker: 'После продажи',
     title: 'Сервисные записи',
-    subtitle: 'Запишитесь на обслуживание; повторная отправка защищена ключом идемпотентности.',
     emptyTitle: 'Сервисных записей пока нет',
     emptyDescription: 'Оформите первую запись в форме ниже.',
     appointment: 'Запись',
@@ -101,7 +94,6 @@ export default {
   },
   addresses: {
     title: 'Адреса',
-    subtitle: 'Адрес доставки и контакта управляется только в вашем профиле.',
     emptyTitle: 'Нет сохранённых адресов',
     emptyDescription: 'Добавьте адрес для доставки и связи.',
     default: 'Основной',

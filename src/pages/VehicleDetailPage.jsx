@@ -25,6 +25,7 @@ import { DescriptionList } from '@/shared/ui/DescriptionList.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { Gallery } from '@/shared/ui/Gallery.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
+import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Panel } from '@/shared/ui/Panel.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
 import { StatusBadge } from '@/shared/ui/StatusBadge.jsx'
@@ -108,6 +109,7 @@ export function VehicleDetailPage() {
   const title = vehicle.model_name || t('catalog.vehicle')
   // Show the car's own photos first; fall back to the model's appearance when none were uploaded.
   const galleryPhotos = photos.own.length ? photos.own : photos.model
+  const trimAndYear = [vehicle.trim_name, vehicle.production_year].filter(Boolean).join(' · ')
 
   return (
     <div>
@@ -115,88 +117,92 @@ export function VehicleDetailPage() {
         items={[
           { label: t('catalog.models.title'), to: ROUTES.models },
           { label: title, to: ROUTES.modelDetail(vehicle.model_id) },
-          { label: [vehicle.trim_name, vehicle.production_year].filter(Boolean).join(' · ') },
+          { label: trimAndYear },
         ]}
       />
 
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <PageHeader title={title} />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
         <div>
           <Gallery photos={galleryPhotos} alt={title} />
           {photos.coverIsModelPhoto ? (
-            <p className="mt-3 mb-0 text-sm">{t('catalog.vehicleDetail.noOwnPhotos')}</p>
+            <p className="mt-3 mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
+              {t('catalog.vehicleDetail.noOwnPhotos')}
+            </p>
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-5">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="text-xs font-semibold tracking-[0.16em] text-[var(--color-accent)] uppercase">
-                {t('catalog.vehicle')}
-              </span>
+        <Panel padded={false}>
+          <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-2 border-b border-[var(--color-border)] pb-4">
+              <p className="mb-0 text-3xl font-medium tracking-tight wrap-anywhere text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
+                {formatPrice(vehicle.price)}
+              </p>
               {vehicle.status ? <StatusBadge status={vehicle.status} /> : null}
             </div>
-            <h1 className="mb-2">{title}</h1>
-            <p className="mb-0 text-3xl font-semibold tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
-              {formatPrice(vehicle.price)}
-            </p>
-          </div>
 
-          {feedback ? <Alert variant={feedback.variant}>{feedback.text}</Alert> : null}
+            {feedback ? (
+              <Alert variant={feedback.variant} className="mb-0">
+                {feedback.text}
+              </Alert>
+            ) : null}
 
-          {canBuy ? (
-            <div className="flex flex-wrap gap-3">
-              <Button size="lg" variant="accent" onClick={() => setConfirmOpen(true)}>
-                {t('catalog.vehicleDetail.order')}
-              </Button>
-              {favoritesEnabled ? (
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  loading={favoriteMutation.isPending}
-                  onClick={() => favoriteMutation.mutate()}
-                >
-                  <Icon
-                    name="heart"
-                    className={
-                      isFavorite ? 'fill-[var(--color-accent)] text-[var(--color-accent)]' : ''
-                    }
-                  />
-                  {isFavorite
-                    ? t('catalog.vehicleDetail.removeFavorite')
-                    : t('catalog.vehicleDetail.addFavorite')}
+            {canBuy ? (
+              <div className="flex flex-wrap gap-3">
+                <Button size="lg" variant="accent" onClick={() => setConfirmOpen(true)}>
+                  {t('catalog.vehicleDetail.order')}
                 </Button>
-              ) : null}
-            </div>
-          ) : null}
-          {isCustomer && customerLoading ? <Spinner className="justify-start py-2" /> : null}
-          {!user ? (
-            <Alert variant="info">
-              <p>
-                <Link to={ROUTES.login} className="link">
-                  {t('catalog.vehicleDetail.signIn')}
-                </Link>
-                {t('catalog.vehicleDetail.signInHint')}
-              </p>
-            </Alert>
-          ) : null}
+                {favoritesEnabled ? (
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    loading={favoriteMutation.isPending}
+                    onClick={() => favoriteMutation.mutate()}
+                  >
+                    <Icon
+                      name="heart"
+                      className={
+                        isFavorite ? 'fill-[var(--color-accent)] text-[var(--color-accent)]' : ''
+                      }
+                    />
+                    {isFavorite
+                      ? t('catalog.vehicleDetail.removeFavorite')
+                      : t('catalog.vehicleDetail.addFavorite')}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            {isCustomer && customerLoading ? <Spinner className="justify-start py-2" /> : null}
+            {!user ? (
+              <Alert variant="info" className="mb-0">
+                <p>
+                  <Link to={ROUTES.login} className="link">
+                    {t('catalog.vehicleDetail.signIn')}
+                  </Link>
+                  {t('catalog.vehicleDetail.signInHint')}
+                </p>
+              </Alert>
+            ) : null}
 
-          <div className="flex flex-wrap gap-2">
-            <LinkButton
-              to={ROUTES.modelDetail(vehicle.model_id)}
-              variant="secondary"
-              icon="arrowRight"
-            >
-              {t('catalog.vehicleDetail.allOfModel')}
-            </LinkButton>
-            <LinkButton
-              to={ROUTES.dealershipDetail(vehicle.dealership_id)}
-              variant="ghost"
-              icon="arrowRight"
-            >
-              {t('catalog.vehicleDetail.dealershipContacts', { id: vehicle.dealership_id })}
-            </LinkButton>
+            <div className="flex flex-wrap gap-2">
+              <LinkButton
+                to={ROUTES.modelDetail(vehicle.model_id)}
+                variant="secondary"
+                icon="arrowRight"
+              >
+                {t('catalog.vehicleDetail.allOfModel')}
+              </LinkButton>
+              <LinkButton
+                to={ROUTES.dealershipDetail(vehicle.dealership_id)}
+                variant="ghost"
+                icon="arrowRight"
+              >
+                {t('catalog.vehicleDetail.dealershipContacts', { id: vehicle.dealership_id })}
+              </LinkButton>
+            </div>
           </div>
-        </div>
+        </Panel>
       </div>
 
       <Panel title={t('catalog.vehicleDetail.specsTitle')} className="mt-10">

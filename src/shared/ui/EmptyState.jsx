@@ -5,20 +5,20 @@ export function EmptyState({ title, description, action, icon = 'box', className
   return (
     <div
       className={clsx(
-        'rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-8 py-12 text-center',
+        'min-w-0 border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-8 text-center sm:px-8 sm:py-10',
         className
       )}
     >
-      <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[var(--color-surface)] text-[var(--color-text-muted)] shadow-sm">
+      <span className="mx-auto mb-3 inline-flex text-[var(--color-text-muted)]">
         <Icon name={icon} className="h-6 w-6" />
       </span>
-      <h3 className="mb-0 text-lg font-semibold text-[var(--color-text)]">{title}</h3>
+      <h3 className="mb-0 text-lg font-medium wrap-anywhere text-[var(--color-text)]">{title}</h3>
       {description ? (
-        <p className="mx-auto mt-2 mb-0 max-w-md text-sm text-[var(--color-text-muted)]">
+        <p className="mx-auto mt-2 mb-0 max-w-md text-sm wrap-anywhere text-[var(--color-text-muted)]">
           {description}
         </p>
       ) : null}
-      {action ? <div className="mt-6 flex justify-center">{action}</div> : null}
+      {action ? <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
   )
 }

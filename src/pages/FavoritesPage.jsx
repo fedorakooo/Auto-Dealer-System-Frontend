@@ -28,28 +28,23 @@ export function FavoritesPage() {
     enabled: !!customer?.id,
   })
 
-  if (customerLoading) return <Spinner />
-  if (!customer) {
-    return (
-      <EmptyState
-        icon="heart"
-        title={t('account.favorites.noCustomerTitle')}
-        description={t('account.favorites.noCustomerDescription')}
-      />
-    )
-  }
-
-  if (query.isLoading) return <Spinner />
-  if (query.isError) {
-    return (
-      <ErrorFallback message={parseApiError(query.error).message} onRetry={() => query.refetch()} />
-    )
-  }
-
   return (
     <div>
-      <PageHeader kicker={t('account.favorites.kicker')} title={t('account.favorites.title')} />
-      {!query.data.vehicles.length ? (
+      <PageHeader title={t('account.favorites.title')} />
+      {customerLoading || (customer && query.isLoading) ? (
+        <Spinner />
+      ) : !customer ? (
+        <EmptyState
+          icon="heart"
+          title={t('account.favorites.noCustomerTitle')}
+          description={t('account.favorites.noCustomerDescription')}
+        />
+      ) : query.isError ? (
+        <ErrorFallback
+          message={parseApiError(query.error).message}
+          onRetry={() => query.refetch()}
+        />
+      ) : !query.data.vehicles.length ? (
         <EmptyState
           icon="heart"
           title={t('account.favorites.emptyTitle')}

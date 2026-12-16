@@ -1,7 +1,6 @@
 /** Customer account pages (agent: account). */
 export default {
   common: {
-    kicker: 'Account',
     toCatalog: 'Browse the catalog',
     customerRequiredTitle: 'Customer profile required',
     vehicle: 'Vehicle',
@@ -26,14 +25,12 @@ export default {
     save: 'Save',
   },
   orders: {
-    kicker: 'Purchases',
     title: 'Vehicle orders',
     emptyTitle: 'No orders yet',
     emptyDescription: 'Place an order from a vehicle page.',
     dealership: 'dealership #{id}',
   },
   favorites: {
-    kicker: 'Favorites',
     title: 'Saved vehicles',
     noCustomerTitle: 'No customer profile',
     noCustomerDescription: 'Favorites require a customer record.',
@@ -41,7 +38,6 @@ export default {
     emptyDescription: 'Add vehicles to favorites from their pages.',
   },
   testDrives: {
-    kicker: 'Service',
     title: 'Test drives',
     customerRequired: 'Only customers can book a test drive.',
     emptyTitle: 'No test drive requests yet',
@@ -52,7 +48,6 @@ export default {
     submit: 'Send request',
   },
   customOrders: {
-    kicker: 'Custom order',
     title: 'Built to your specification',
     subtitle: 'Choose a model, trim and color, and we will pass your request to the factory.',
     customerRequired: 'Only customers can place custom orders.',
@@ -73,9 +68,7 @@ export default {
     submit: 'Send order',
   },
   service: {
-    kicker: 'After sales',
     title: 'Service appointments',
-    subtitle: 'Book a service visit; resubmissions are protected by an idempotency key.',
     emptyTitle: 'No service appointments yet',
     emptyDescription: 'Book your first appointment using the form below.',
     appointment: 'Appointment',
@@ -104,7 +97,6 @@ export default {
   },
   addresses: {
     title: 'Addresses',
-    subtitle: 'Delivery and contact addresses are managed only in your profile.',
     emptyTitle: 'No saved addresses',
     emptyDescription: 'Add an address for delivery and contact.',
     default: 'Default',

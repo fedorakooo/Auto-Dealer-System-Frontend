@@ -62,33 +62,30 @@ export function StaffDashboardPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.dashboard.kicker')}
-        title={t('staff.dashboard.title')}
-        subtitle={t('staff.dashboard.subtitle')}
-      />
+      <PageHeader title={t('staff.dashboard.title')} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {SOURCES.map((source, index) => {
           const query = queries[index]
           return (
             <Link
               key={source.path}
               to={source.route}
-              className="group rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] motion-reduce:hover:translate-y-0"
+              className="flex min-w-0 flex-col justify-between gap-3 border border-[var(--color-border)] bg-[var(--color-surface)] p-3 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] motion-safe:transition-colors sm:p-4"
             >
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-medium text-[var(--color-text-muted)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 text-sm font-medium wrap-anywhere text-[var(--color-text-muted)]">
                   {t(`staff.dashboard.sources.${source.labelKey}`)}
                 </span>
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-white">
-                  <Icon name={source.icon} className="h-5 w-5" />
-                </span>
+                <Icon
+                  name={source.icon}
+                  className="size-4 shrink-0 text-[var(--color-text-muted)]"
+                />
               </div>
               {query.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
-                <strong className="text-3xl font-semibold tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
+                <strong className="text-2xl font-semibold tracking-tight wrap-anywhere text-[var(--color-text)] tabular-nums sm:text-3xl">
                   {query.isError ? '—' : resolveCount(query.data)}
                 </strong>
               )}
@@ -97,16 +94,16 @@ export function StaffDashboardPage() {
         })}
       </div>
 
-      <Panel title={t('staff.dashboard.shortcutsTitle')} className="mt-8">
-        <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
+      <Panel title={t('staff.dashboard.shortcutsTitle')} className="mt-5" padded={false}>
+        <ul className="m-0 grid list-none divide-y divide-[var(--color-border)] p-0 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {SHORTCUTS.map((shortcut) => (
             <li key={shortcut.to}>
               <Link
                 to={shortcut.to}
-                className="flex h-full gap-3 rounded-lg border border-[var(--color-border)] p-4 transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+                className="flex h-full gap-3 p-4 hover:bg-[var(--color-surface-subtle)] focus-visible:-outline-offset-2 motion-safe:transition-colors"
               >
-                <Icon name={shortcut.icon} className="mt-0.5 text-[var(--color-accent)]" />
-                <span>
+                <Icon name={shortcut.icon} className="mt-0.5 shrink-0 text-[var(--color-accent)]" />
+                <span className="min-w-0 wrap-anywhere">
                   <span className="block font-semibold text-[var(--color-text)]">
                     {t(`staff.dashboard.shortcuts.${shortcut.key}.title`)}
                   </span>

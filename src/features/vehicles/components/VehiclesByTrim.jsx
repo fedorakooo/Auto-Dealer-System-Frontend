@@ -46,7 +46,7 @@ function buildColumns({ dealershipName, onEdit, onDelete }) {
       // `relative` keeps the absolutely positioned sr-only label inside the scroll container.
       className: 'relative text-right',
       render: (v) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex min-w-36 flex-wrap items-center justify-end gap-2">
           <Button size="sm" variant="secondary" onClick={() => onEdit(v)}>
             {t('staff.catalog.edit')}
           </Button>
@@ -88,7 +88,7 @@ export function VehiclesByTrim({ trims, vehicles, dealerships, onEdit, onDelete 
                 columns={columns}
                 rows={rows}
                 getRowKey={(row) => row.id}
-                className="rounded-none border-0"
+                className="border-0"
               />
             ) : null}
           </Panel>

@@ -8,28 +8,33 @@ export function Panel({ title, description, actions, children, className, padded
     <section
       aria-labelledby={title ? titleId : undefined}
       className={clsx(
-        'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-panel)]',
+        'min-w-0 border border-[var(--color-border)] bg-[var(--color-surface)]',
         className
       )}
     >
-      {title || actions ? (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4 sm:px-6">
-          <div>
-            {title ? (
-              <h2 id={titleId} className="mb-0 text-base font-semibold text-[var(--color-text)]">
-                {title}
-              </h2>
-            ) : null}
-            {description ? (
-              <p className="mt-1 mb-0 max-w-2xl text-sm text-[var(--color-text-muted)]">
-                {description}
-              </p>
-            ) : null}
-          </div>
-          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {title || description || actions ? (
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[var(--color-border)] px-4 py-4 sm:px-6">
+          {title || description ? (
+            <div className="min-w-0 flex-auto">
+              {title ? (
+                <h2
+                  id={titleId}
+                  className="mb-0 text-lg font-medium tracking-tight wrap-anywhere text-[var(--color-text)]"
+                >
+                  {title}
+                </h2>
+              ) : null}
+              {description ? (
+                <p className="mb-0 max-w-2xl text-sm leading-relaxed wrap-anywhere text-[var(--color-text-muted)] not-first:mt-1">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {actions ? <div className="ml-auto flex min-w-0 flex-wrap gap-2">{actions}</div> : null}
         </header>
       ) : null}
-      <div className={clsx(padded && 'p-5 sm:p-6')}>{children}</div>
+      <div className={clsx(padded && 'p-4 sm:p-6')}>{children}</div>
     </section>
   )
 }

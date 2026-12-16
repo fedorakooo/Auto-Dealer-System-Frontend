@@ -77,105 +77,102 @@ export function TestDrivesPage() {
     },
   })
 
-  if (customerLoading) return <Spinner />
-  if (!customer) {
-    return (
-      <EmptyState
-        icon="gauge"
-        title={t('account.common.customerRequiredTitle')}
-        description={t('account.testDrives.customerRequired')}
-      />
-    )
-  }
-
-  if (testDrivesQuery.isLoading) return <Spinner />
-  if (testDrivesQuery.isError) {
-    return (
-      <ErrorFallback
-        message={parseApiError(testDrivesQuery.error).message}
-        onRetry={() => testDrivesQuery.refetch()}
-      />
-    )
-  }
-
-  const testDrives = testDrivesQuery.data.test_drives
+  const testDrives = testDrivesQuery.data?.test_drives ?? []
   const activeDealerships =
     dealershipsQuery.data?.dealerships.filter((dealership) => dealership.is_active !== false) ?? []
 
   return (
     <div>
-      <PageHeader kicker={t('account.testDrives.kicker')} title={t('account.testDrives.title')} />
-
-      {testDrives.length ? (
-        <ul className="m-0 mb-10 list-none space-y-3 p-0">
-          {testDrives.map((testDrive) => (
-            <li
-              key={testDrive.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-card)]"
-            >
-              <span className="font-medium text-[var(--color-text)]">
-                {formatDateTime(testDrive.requested_datetime)}
-              </span>
-              <StatusBadge status={testDrive.status} />
-            </li>
-          ))}
-        </ul>
-      ) : (
+      <PageHeader title={t('account.testDrives.title')} />
+      {customerLoading || (customer && testDrivesQuery.isLoading) ? (
+        <Spinner />
+      ) : !customer ? (
         <EmptyState
-          className="mb-10"
           icon="gauge"
-          title={t('account.testDrives.emptyTitle')}
-          description={t('account.testDrives.emptyDescription')}
+          title={t('account.common.customerRequiredTitle')}
+          description={t('account.testDrives.customerRequired')}
         />
-      )}
+      ) : testDrivesQuery.isError ? (
+        <ErrorFallback
+          message={parseApiError(testDrivesQuery.error).message}
+          onRetry={() => testDrivesQuery.refetch()}
+        />
+      ) : (
+        <>
+          {testDrives.length ? (
+            <Panel padded={false} className="mb-6 sm:mb-8">
+              <ul className="m-0 list-none divide-y divide-[var(--color-border)] p-0">
+                {testDrives.map((testDrive) => (
+                  <li
+                    key={testDrive.id}
+                    className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6"
+                  >
+                    <span className="min-w-0 font-medium wrap-anywhere text-[var(--color-text)]">
+                      {formatDateTime(testDrive.requested_datetime)}
+                    </span>
+                    <StatusBadge status={testDrive.status} />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : (
+            <EmptyState
+              className="mb-6 sm:mb-8"
+              icon="gauge"
+              title={t('account.testDrives.emptyTitle')}
+              description={t('account.testDrives.emptyDescription')}
+            />
+          )}
 
-      <Panel title={t('account.testDrives.newRequest')} className="max-w-xl">
-        <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
-          <Select
-            id="vehicle_id"
-            label={t('account.common.vehicle')}
-            error={errors.vehicle_id?.message}
-            {...register('vehicle_id')}
-          >
-            <option value="">{t('account.common.chooseVehicle')}</option>
-            {vehiclesQuery.data?.vehicles.map((vehicle) => (
-              <option key={vehicle.id} value={vehicle.id}>
-                {vehicle.model_name} · {vehicle.production_year}
-              </option>
-            ))}
-          </Select>
-          <Select
-            id="dealership_id"
-            label={t('account.common.dealership')}
-            error={errors.dealership_id?.message}
-            {...register('dealership_id')}
-          >
-            <option value="">{t('account.common.chooseDealership')}</option>
-            {activeDealerships.map((dealership) => (
-              <option key={dealership.id} value={dealership.id}>
-                {dealership.name}
-              </option>
-            ))}
-          </Select>
-          <Input
-            id="requested_datetime"
-            label={t('account.common.dateTime')}
-            type="datetime-local"
-            error={errors.requested_datetime?.message}
-            {...register('requested_datetime')}
-          />
-          <Textarea id="td-notes" label={t('account.common.comment')} {...register('notes')} />
-          {mutation.isError ? (
-            <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
-          ) : null}
-          {mutation.isSuccess ? (
-            <Alert variant="success">{t('account.testDrives.sent')}</Alert>
-          ) : null}
-          <Button type="submit" loading={mutation.isPending}>
-            {t('account.testDrives.submit')}
-          </Button>
-        </form>
-      </Panel>
+          <Panel title={t('account.testDrives.newRequest')} className="max-w-xl">
+            <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
+              <Select
+                id="vehicle_id"
+                label={t('account.common.vehicle')}
+                error={errors.vehicle_id?.message}
+                {...register('vehicle_id')}
+              >
+                <option value="">{t('account.common.chooseVehicle')}</option>
+                {vehiclesQuery.data?.vehicles.map((vehicle) => (
+                  <option key={vehicle.id} value={vehicle.id}>
+                    {vehicle.model_name} · {vehicle.production_year}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                id="dealership_id"
+                label={t('account.common.dealership')}
+                error={errors.dealership_id?.message}
+                {...register('dealership_id')}
+              >
+                <option value="">{t('account.common.chooseDealership')}</option>
+                {activeDealerships.map((dealership) => (
+                  <option key={dealership.id} value={dealership.id}>
+                    {dealership.name}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                id="requested_datetime"
+                label={t('account.common.dateTime')}
+                type="datetime-local"
+                error={errors.requested_datetime?.message}
+                {...register('requested_datetime')}
+              />
+              <Textarea id="td-notes" label={t('account.common.comment')} {...register('notes')} />
+              {mutation.isError ? (
+                <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
+              ) : null}
+              {mutation.isSuccess ? (
+                <Alert variant="success">{t('account.testDrives.sent')}</Alert>
+              ) : null}
+              <Button type="submit" loading={mutation.isPending}>
+                {t('account.testDrives.submit')}
+              </Button>
+            </form>
+          </Panel>
+        </>
+      )}
     </div>
   )
 }

@@ -19,7 +19,9 @@ export function StarRating({ value, className }) {
           name="star"
           className={clsx(
             'h-4 w-4',
-            index < rounded ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+            index < rounded
+              ? 'fill-current text-[var(--color-warning)]'
+              : 'text-[var(--color-control-border)]'
           )}
         />
       ))}

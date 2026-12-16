@@ -74,7 +74,7 @@ export function ModelReviewsPanel({ modelId }) {
           {reviews.map((review) => (
             <li
               key={review.id}
-              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4"
+              className="min-w-0 border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 wrap-anywhere"
             >
               <StarRating value={review.rating} />
               {review.title ? (

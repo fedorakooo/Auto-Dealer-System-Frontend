@@ -62,13 +62,7 @@ export function DealershipDetailPage() {
         ]}
       />
       <PageHeader
-        kicker={
-          city
-            ? t('dealerships.detail.kickerWithCity', { city: city.name })
-            : t('dealerships.detail.kicker')
-        }
         title={dealership.name}
-        subtitle={dealership.address}
         actions={
           canManage ? (
             <LinkButton to={ROUTES.staffDealership(dealership.id)} variant="secondary">
@@ -78,14 +72,16 @@ export function DealershipDetailPage() {
         }
       />
 
-      <div className="mb-8 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+      <div className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
         <Gallery photos={photos} alt={dealership.name} />
         <DealershipContacts dealership={dealership} cityName={city?.name} />
       </div>
 
       {dealership.description ? (
         <Panel title={t('dealerships.detail.about')} className="mb-8">
-          <p className="mb-0 max-w-3xl whitespace-pre-line">{dealership.description}</p>
+          <p className="mb-0 max-w-3xl wrap-anywhere whitespace-pre-line">
+            {dealership.description}
+          </p>
         </Panel>
       ) : null}
 

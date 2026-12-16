@@ -2,13 +2,12 @@ import clsx from 'clsx'
 
 const variants = {
   primary:
-    'bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] hover:text-[var(--color-on-primary)]',
-  accent:
-    'bg-[var(--color-accent)] text-white shadow-sm hover:bg-[var(--color-accent-strong)] hover:text-white',
+    'bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]',
+  accent: 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-strong)]',
   secondary:
-    'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-subtle)]',
+    'border border-[var(--color-control-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]',
   ghost: 'text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]',
-  danger: 'bg-[var(--color-danger)] text-white shadow-sm hover:bg-red-800 hover:text-white',
+  danger: 'bg-[var(--color-danger)] text-white hover:bg-red-800',
 }
 
 const sizes = {
@@ -20,7 +19,7 @@ const sizes = {
 /** Class names shared by `<Button>` and `<LinkButton>`. */
 export function buttonStyles({ variant = 'primary', size = 'md', fullWidth, className } = {}) {
   return clsx(
-    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex cursor-pointer items-center justify-center gap-2 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:pointer-events-none disabled:opacity-50 motion-safe:transition-colors',
     fullWidth && 'w-full',
     variants[variant],
     sizes[size],

@@ -2,7 +2,7 @@ import { useId } from 'react'
 import clsx from 'clsx'
 
 export const fieldControlClass =
-  'w-full rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-text)] shadow-sm placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-info-subtle)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-[var(--color-danger)] aria-[invalid=true]:focus:ring-[var(--color-danger-subtle)]'
+  'w-full rounded-none border border-[var(--color-control-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-text)] motion-safe:transition-colors placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-text-muted)] focus:border-[var(--color-focus)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-not-allowed disabled:border-[var(--color-border-strong)] disabled:bg-[var(--color-surface-subtle)] disabled:text-[var(--color-text-muted)] aria-[invalid=true]:border-[var(--color-danger)] aria-[invalid=true]:focus:border-[var(--color-danger)] aria-[invalid=true]:focus-visible:outline-[var(--color-danger)]'
 
 /**
  * Shared label / hint / error shell for form controls. `className` replaces the default `mb-4`

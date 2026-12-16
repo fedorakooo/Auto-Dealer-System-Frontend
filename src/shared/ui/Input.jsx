@@ -14,7 +14,13 @@ export function Input({ id, label, error, hint, required, className, inputClassN
       required={required}
       className={className}
     >
-      {(aria) => <input className={clsx(fieldControlClass, inputClassName)} {...aria} {...rest} />}
+      {(aria) => (
+        <input
+          className={clsx(fieldControlClass, 'min-h-11', inputClassName)}
+          {...aria}
+          {...rest}
+        />
+      )}
     </Field>
   )
 }
@@ -34,17 +40,18 @@ export function PasswordInput({ id, label, error, hint, required, className, ...
       {(aria) => (
         <div className="relative">
           <input
-            className={clsx(fieldControlClass, 'pr-11')}
+            className={clsx(fieldControlClass, 'min-h-11 pr-11')}
             type={visible ? 'text' : 'password'}
             {...aria}
             {...rest}
           />
           <button
             type="button"
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+            className="absolute inset-y-px right-px flex w-11 cursor-pointer items-center justify-center text-[var(--color-text-muted)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)] enabled:hover:bg-[var(--color-surface-subtle)] enabled:hover:text-[var(--color-text)] disabled:cursor-not-allowed"
             onClick={() => setVisible((value) => !value)}
             aria-label={visible ? t('common.password.hide') : t('common.password.show')}
             aria-pressed={visible}
+            disabled={rest.disabled}
           >
             <Icon name={visible ? 'eyeOff' : 'eye'} className="h-5 w-5" />
           </button>

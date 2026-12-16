@@ -14,13 +14,16 @@ export function StockModelGrid({ models }) {
       {models.map((model) => {
         const [cover] = getModelPhotos(model)
         return (
-          <Card key={model.id} interactive className="group flex h-full flex-col">
+          <Card
+            key={model.id}
+            className="group flex h-full flex-col rounded-none! shadow-none! focus-within:ring-2 focus-within:ring-[var(--color-focus)]"
+          >
             <CardMedia className="relative aspect-[16/10] overflow-hidden">
               {cover ? (
                 <img
                   src={cover}
                   alt=""
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+                  className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
                   loading="lazy"
                 />
               ) : (

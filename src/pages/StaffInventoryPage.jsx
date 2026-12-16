@@ -26,11 +26,13 @@ function buildInventoryColumns() {
     {
       key: 'quantity',
       header: t('staff.inventory.columns.quantity'),
+      className: 'w-px whitespace-nowrap tabular-nums',
       render: (row) => row.quantity ?? row.available_quantity ?? '—',
     },
     {
       key: 'reserved_quantity',
       header: t('staff.inventory.columns.reserved'),
+      className: 'w-px whitespace-nowrap tabular-nums',
       render: (row) => row.reserved_quantity ?? '—',
     },
   ]
@@ -73,11 +75,7 @@ export function StaffInventoryPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.inventory.kicker')}
-        title={t('staff.inventory.title')}
-        subtitle={t('staff.inventory.subtitle')}
-      />
+      <PageHeader title={t('staff.inventory.title')} subtitle={t('staff.inventory.subtitle')} />
 
       <Panel title={t('staff.inventory.stock.title')}>
         <form
@@ -89,7 +87,7 @@ export function StaffInventoryPage() {
         >
           <Input
             id="inventory-dealer"
-            className="mb-0 w-64"
+            className="min-w-0 flex-[1_1_15rem] sm:max-w-64"
             label={t('staff.inventory.stock.dealershipId')}
             inputMode="numeric"
             value={dealershipInput}
@@ -100,7 +98,7 @@ export function StaffInventoryPage() {
           </Button>
         </form>
 
-        <div className="mt-5">
+        <div className="not-empty:mt-4">
           {inventoryQuery.isLoading ? <Spinner /> : null}
           {inventoryQuery.isError ? (
             <Alert variant="danger">{parseApiError(inventoryQuery.error).message}</Alert>
@@ -115,6 +113,7 @@ export function StaffInventoryPage() {
           {rows.length ? (
             <DataTable
               caption={t('staff.inventory.stock.caption')}
+              className="[&>table]:min-w-0"
               columns={buildInventoryColumns()}
               rows={rows}
               getRowKey={(row, index) => row.id || row.part_id || index}
@@ -123,38 +122,46 @@ export function StaffInventoryPage() {
         </div>
       </Panel>
 
-      <Panel title={t('staff.inventory.reserve.title')} className="mt-6 max-w-xl">
-        <Input
-          id="reserve-part"
-          label={t('staff.inventory.reserve.partId')}
-          value={partId}
-          onChange={(event) => setPartId(event.target.value)}
-        />
-        <Input
-          id="reserve-quantity"
-          label={t('staff.inventory.reserve.quantity')}
-          type="number"
-          min="1"
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.value)}
-        />
-        {reserveMutation.isError ? (
-          <Alert variant="danger">{parseApiError(reserveMutation.error).message}</Alert>
-        ) : null}
-        {reserveMutation.isSuccess ? (
-          <Alert variant="success">{t('staff.inventory.reserve.success')}</Alert>
-        ) : null}
-        <Button
-          disabled={!dealershipId || !partId.trim() || !quantityValid}
-          onClick={() => setConfirmOpen(true)}
-        >
-          {t('staff.inventory.reserve.submit')}
-        </Button>
-        {Array.isArray(partsQuery.data) ? (
-          <p className="mt-4 mb-0 text-sm">
-            {t('staff.inventory.reserve.partsCount', { count: partsQuery.data.length })}
-          </p>
-        ) : null}
+      <Panel title={t('staff.inventory.reserve.title')} className="mt-5">
+        <div className="grid gap-3 sm:max-w-xl sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Input
+            className="min-w-0"
+            id="reserve-part"
+            label={t('staff.inventory.reserve.partId')}
+            value={partId}
+            onChange={(event) => setPartId(event.target.value)}
+          />
+          <Input
+            className="min-w-0"
+            id="reserve-quantity"
+            label={t('staff.inventory.reserve.quantity')}
+            type="number"
+            min="1"
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+          />
+        </div>
+        <div className="my-3 empty:hidden">
+          {reserveMutation.isError ? (
+            <Alert variant="danger">{parseApiError(reserveMutation.error).message}</Alert>
+          ) : null}
+          {reserveMutation.isSuccess ? (
+            <Alert variant="success">{t('staff.inventory.reserve.success')}</Alert>
+          ) : null}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            disabled={!dealershipId || !partId.trim() || !quantityValid}
+            onClick={() => setConfirmOpen(true)}
+          >
+            {t('staff.inventory.reserve.submit')}
+          </Button>
+          {Array.isArray(partsQuery.data) ? (
+            <p className="mb-0 min-w-0 text-sm wrap-anywhere">
+              {t('staff.inventory.reserve.partsCount', { count: partsQuery.data.length })}
+            </p>
+          ) : null}
+        </div>
       </Panel>
 
       <ConfirmDialog

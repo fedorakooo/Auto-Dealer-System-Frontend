@@ -70,11 +70,7 @@ export function AddressesPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('account.common.kicker')}
-        title={t('account.addresses.title')}
-        subtitle={t('account.addresses.subtitle')}
-      />
+      <PageHeader title={t('account.addresses.title')} />
 
       {addressesQuery.isLoading ? <Spinner /> : null}
       {addressesQuery.isError ? (
@@ -92,18 +88,21 @@ export function AddressesPage() {
           {addresses.map((address) => (
             <li
               key={address.id}
-              className="flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
+              className="flex min-w-0 flex-col gap-3 border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 sm:px-6"
             >
-              <div className="flex items-start justify-between gap-3">
-                <strong className="flex items-center gap-2 text-[var(--color-text)]">
-                  <Icon name="mapPin" className="h-4 w-4 text-[var(--color-text-muted)]" />
-                  {address.label}
+              <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <strong className="flex min-w-0 items-start gap-2 font-medium text-[var(--color-text)]">
+                  <Icon
+                    name="mapPin"
+                    className="mt-0.5 size-4 shrink-0 text-[var(--color-text-muted)]"
+                  />
+                  <span className="min-w-0 wrap-anywhere">{address.label}</span>
                 </strong>
                 {address.is_default ? (
                   <Badge tone="success">{t('account.addresses.default')}</Badge>
                 ) : null}
               </div>
-              <p className="mb-0 text-sm">
+              <p className="mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
                 {[
                   address.address_line_1,
                   address.address_line_2,
@@ -115,8 +114,7 @@ export function AddressesPage() {
                   .join(', ')}
               </p>
               <Button
-                className="self-start"
-                size="sm"
+                className="mt-auto self-start"
                 variant="secondary"
                 onClick={() => setDeleteTarget(address.id)}
               >
@@ -127,7 +125,7 @@ export function AddressesPage() {
         </ul>
       ) : null}
 
-      <Panel title={t('account.addresses.add')} className="mt-10 max-w-xl">
+      <Panel title={t('account.addresses.add')} className="mt-6 max-w-xl sm:mt-8">
         <form onSubmit={handleSubmit((values) => saveMutation.mutate(values))} noValidate>
           <Input
             id="address-label"
@@ -171,7 +169,7 @@ export function AddressesPage() {
           <label className="mb-4 flex min-h-11 items-center gap-2 text-sm text-[var(--color-text)]">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[var(--color-primary)]"
+              className="size-4 shrink-0 border-[var(--color-control-border)] accent-[var(--color-primary)]"
               {...register('is_default')}
             />
             {t('account.addresses.isDefault')}

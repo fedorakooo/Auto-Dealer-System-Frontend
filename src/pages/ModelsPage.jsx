@@ -21,11 +21,7 @@ export function ModelsPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('catalog.models.kicker')}
-        title={t('catalog.models.title')}
-        subtitle={t('catalog.models.subtitle')}
-      />
+      <PageHeader title={t('catalog.models.title')} subtitle={t('catalog.models.subtitle')} />
       {query.isLoading ? <CardGridSkeleton count={6} /> : null}
       {query.isError ? (
         <ErrorFallback
@@ -47,12 +43,12 @@ export function ModelsPage() {
                     <img
                       src={cover}
                       alt=""
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+                      className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
                       loading="lazy"
                     />
                   ) : (
                     <div
-                      className="grid h-full w-full place-items-center text-slate-300"
+                      className="grid h-full w-full place-items-center text-[var(--color-text-muted)]"
                       aria-hidden="true"
                     >
                       <Icon name="car" className="h-14 w-14" />
@@ -64,17 +60,17 @@ export function ModelsPage() {
                     </Badge>
                   ) : null}
                 </CardMedia>
-                <CardBody className="flex flex-1 flex-col gap-3 px-5 py-4">
+                <CardBody className="flex flex-1 flex-col gap-3">
                   <div>
-                    <h3 className="mb-1 text-lg font-semibold">
+                    <h2 className="mb-1 text-lg font-semibold wrap-anywhere">
                       <Link
                         to={ROUTES.modelDetail(model.id)}
-                        className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:outline-none"
+                        className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:underline!"
                       >
                         {model.name}
                       </Link>
-                    </h3>
-                    <p className="mb-0 text-sm [font-variant-numeric:tabular-nums]">
+                    </h2>
+                    <p className="mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)] [font-variant-numeric:tabular-nums]">
                       {model.vehicles_in_stock
                         ? t('catalog.stockFrom', {
                             count: model.vehicles_in_stock,
@@ -84,13 +80,16 @@ export function ModelsPage() {
                     </p>
                   </div>
                   <span
-                    className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
+                    className="mt-auto inline-flex items-center gap-1 border-t border-[var(--color-border)] pt-3 text-sm font-medium wrap-anywhere text-[var(--color-accent-strong)]"
                     aria-hidden="true"
                   >
                     {model.vehicles_in_stock
                       ? t('catalog.viewVehicles')
                       : t('catalog.models.about')}
-                    <Icon name="arrowRight" className="h-4 w-4" />
+                    <Icon
+                      name="arrowRight"
+                      className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                    />
                   </span>
                 </CardBody>
               </Card>

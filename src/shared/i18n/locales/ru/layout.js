@@ -32,6 +32,7 @@ export default {
   sidebar: { account: 'Личный кабинет', staff: 'Операционный центр' },
   header: {
     mainMenu: 'Основное меню',
+    menu: 'Меню',
     mobileMenu: 'Мобильное меню',
     openMenu: 'Открыть меню',
     closeMenu: 'Закрыть меню',

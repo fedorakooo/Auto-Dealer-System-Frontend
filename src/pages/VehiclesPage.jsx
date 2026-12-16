@@ -1,4 +1,6 @@
+import { useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import clsx from 'clsx'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useModelsCatalogQuery } from '@/features/models/hooks/useModelQueries.js'
 import { StockModelGrid } from '@/features/models/components/StockModelGrid.jsx'
@@ -44,6 +46,8 @@ const FILTER_SELECTS = [
 export function VehiclesPage() {
   const { api } = useAuth()
   const [params, setParams] = useSearchParams()
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersId = useId()
   const page = Number(params.get('page') || '1') || 1
   const modelId = params.get('model_id') || ''
 
@@ -102,58 +106,85 @@ export function VehiclesPage() {
       />
 
       <section
-        className="mb-4 grid gap-x-4 gap-y-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-panel)] md:grid-cols-2 xl:grid-cols-5"
+        className="mb-5 border-y border-[var(--color-border)] bg-[var(--color-surface)] p-3 md:p-4"
         aria-label={t('catalog.filters.aria')}
       >
-        <Select
-          id="catalog-model"
-          label={t('catalog.filters.model')}
-          value={modelId}
-          onChange={(event) => setFilter('model_id', event.target.value)}
+        <Button
+          variant="secondary"
+          className="w-full md:hidden"
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          onClick={() => setFiltersOpen((open) => !open)}
         >
-          <option value="">{t('catalog.filters.allModels')}</option>
-          {stockedModels.map((model) => (
-            <option key={model.id} value={model.id}>
-              {model.name} ({model.vehicles_in_stock})
-            </option>
-          ))}
-        </Select>
-        {FILTER_SELECTS.map((filter) => (
+          <span>
+            {t('catalog.filters.controls')}
+            {activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+          </span>
+          <Icon
+            name="chevronRight"
+            className={clsx('size-4 shrink-0', filtersOpen ? '-rotate-90' : 'rotate-90')}
+          />
+        </Button>
+        <div
+          id={filtersId}
+          className={clsx(
+            'gap-4 md:grid md:grid-cols-2 xl:grid-cols-5',
+            filtersOpen ? 'mt-4 grid sm:grid-cols-2 md:mt-0' : 'hidden'
+          )}
+        >
           <Select
-            key={filter.name}
-            id={filter.id}
-            label={t(`catalog.filters.${filter.labelKey}`)}
-            value={params.get(filter.name) || ''}
-            onChange={(event) => setFilter(filter.name, event.target.value)}
+            id="catalog-model"
+            label={t('catalog.filters.model')}
+            value={modelId}
+            className="min-w-0"
+            onChange={(event) => setFilter('model_id', event.target.value)}
           >
-            <option value="">{t(`catalog.filters.${filter.emptyKey}`)}</option>
-            {(filter.options ?? lookupOptions[filter.name]).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{t('catalog.filters.allModels')}</option>
+            {stockedModels.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name} ({model.vehicles_in_stock})
               </option>
             ))}
           </Select>
-        ))}
+          {FILTER_SELECTS.map((filter) => (
+            <Select
+              key={filter.name}
+              id={filter.id}
+              label={t(`catalog.filters.${filter.labelKey}`)}
+              value={params.get(filter.name) || ''}
+              className="min-w-0"
+              onChange={(event) => setFilter(filter.name, event.target.value)}
+            >
+              <option value="">{t(`catalog.filters.${filter.emptyKey}`)}</option>
+              {(filter.options ?? lookupOptions[filter.name]).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          ))}
+        </div>
       </section>
 
       {activeFilters.length ? (
         <div
           className="mb-6 flex flex-wrap items-center gap-2"
+          role="group"
           aria-label={t('catalog.filters.activeAria')}
         >
           {activeFilters.map(([key, value]) => (
             <button
               key={key}
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+              className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-left text-sm font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
               onClick={() => setFilter(key, '')}
               aria-label={t('catalog.filters.resetOne', { label: filterLabel(key, value) })}
             >
-              {filterLabel(key, value)}
-              <Icon name="close" className="h-3 w-3" />
+              <span className="min-w-0 wrap-anywhere">{filterLabel(key, value)}</span>
+              <Icon name="close" className="size-3 shrink-0" />
             </button>
           ))}
-          <Button variant="ghost" size="sm" onClick={resetFilters}>
+          <Button variant="ghost" onClick={resetFilters}>
             {t('catalog.filters.resetAll')}
           </Button>
           {modelId ? (

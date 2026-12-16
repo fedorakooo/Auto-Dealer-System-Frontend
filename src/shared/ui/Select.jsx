@@ -11,7 +11,7 @@ export function Select({ id, label, error, hint, required, className, children, 
       className={className}
     >
       {(aria) => (
-        <select className={fieldControlClass} {...aria} {...rest}>
+        <select className={`${fieldControlClass} min-h-11`} {...aria} {...rest}>
           {children}
         </select>
       )}

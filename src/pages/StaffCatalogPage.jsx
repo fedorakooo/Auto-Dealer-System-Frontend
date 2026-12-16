@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useDealershipsCatalogQuery } from '@/features/dealerships/hooks/useDealershipQueries.js'
 import {
@@ -19,7 +19,7 @@ import { ROUTES } from '@/constants/routes.js'
 import { parseApiError } from '@/services/api'
 import { t } from '@/shared/i18n/index.js'
 import { Alert } from '@/shared/ui/Alert.jsx'
-import { Button } from '@/shared/ui/Button.jsx'
+import { Button, LinkButton } from '@/shared/ui/Button.jsx'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog.jsx'
 import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
@@ -57,13 +57,9 @@ export function StaffCatalogPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.catalog.kicker')}
-        title={t('staff.catalog.title')}
-        subtitle={t('staff.catalog.subtitle')}
-      />
+      <PageHeader title={t('staff.catalog.title')} />
 
-      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)] lg:items-start">
         <StaffModelList
           query={modelsQuery}
           selectedId={modelId}
@@ -77,7 +73,7 @@ export function StaffCatalogPage() {
             description={t('staff.catalog.selectModelDescription')}
           />
         ) : (
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-5">
             <Panel
               title={model?.name ?? '…'}
               description={
@@ -91,13 +87,14 @@ export function StaffCatalogPage() {
               }
               actions={
                 <>
-                  <Link to={ROUTES.modelDetail(modelId)} className="link self-center text-sm">
+                  <LinkButton to={ROUTES.modelDetail(modelId)} variant="secondary" size="sm">
                     {t('staff.catalog.modelPage')}
-                  </Link>
-                  <Link to={ROUTES.staffMediaOf(modelId)} className="link self-center text-sm">
+                  </LinkButton>
+                  <LinkButton to={ROUTES.staffMediaOf(modelId)} variant="secondary" size="sm">
                     {t('staff.catalog.modelPhotos')}
-                  </Link>
+                  </LinkButton>
                   <Button
+                    size="sm"
                     onClick={() => openForm('new')}
                     disabled={!trims.length || !dealerships.length}
                   >

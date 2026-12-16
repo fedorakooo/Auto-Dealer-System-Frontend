@@ -20,7 +20,7 @@ function buildColumns() {
       header: t('staff.users.columns.name'),
       render: (user) => `${user.first_name} ${user.second_name}`,
     },
-    { key: 'email', header: t('staff.users.columns.email') },
+    { key: 'email', header: t('staff.users.columns.email'), className: 'min-w-36' },
     {
       key: 'role',
       header: t('staff.users.columns.role'),
@@ -57,7 +57,6 @@ export function StaffUsersPage() {
   return (
     <div>
       <PageHeader
-        kicker={t('staff.users.kicker')}
         title={t('staff.users.title')}
         subtitle={query.isSuccess ? t('staff.users.total', { total: query.data.total }) : undefined}
       />
