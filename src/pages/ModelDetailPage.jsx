@@ -15,8 +15,6 @@ import { LinkButton } from '@/shared/ui/Button.jsx'
 import { DescriptionList } from '@/shared/ui/DescriptionList.jsx'
 import { Gallery } from '@/shared/ui/Gallery.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
-import { Panel } from '@/shared/ui/Panel.jsx'
 import { Spinner } from '@/shared/ui/Spinner.jsx'
 import { useFeature } from '@/features/brand/brandContext.js'
 import { t } from '@/shared/i18n/index.js'
@@ -42,31 +40,46 @@ export function ModelDetailPage() {
 
   const model = modelQuery.data
   const trims = trimsQuery.data?.trims ?? []
-  const years = model.production_year_end
-    ? `${model.production_year_start} — ${model.production_year_end}`
-    : model.production_year_start
-      ? t('catalog.modelDetail.sinceYear', { year: model.production_year_start })
-      : null
+  const years =
+    model.production_year_start && model.production_year_end
+      ? `${model.production_year_start} — ${model.production_year_end}`
+      : model.production_year_start
+        ? t('catalog.modelDetail.sinceYear', { year: model.production_year_start })
+        : null
 
   return (
-    <div>
+    <div className="min-w-0 py-8 sm:py-12">
       <Breadcrumbs
         items={[{ label: t('catalog.models.title'), to: ROUTES.models }, { label: model.name }]}
       />
-      <PageHeader title={model.name} subtitle={model.description || undefined} />
+      <header className="mt-8 mb-10 max-w-3xl sm:mt-12 sm:mb-14">
+        <h1 className="m-0 font-serif text-4xl font-normal tracking-tight wrap-anywhere sm:text-5xl">
+          {model.name}
+        </h1>
+        {model.description ? (
+          <p className="mt-5 mb-0 leading-relaxed wrap-anywhere text-[var(--color-text-muted)]">
+            {model.description}
+          </p>
+        ) : null}
+      </header>
 
-      <div className="mb-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+      <div className="mb-16 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <Gallery photos={getModelPhotos(model)} alt={model.name} />
-        <Panel title={t('catalog.modelDetail.specsTitle')}>
+        <section aria-labelledby="model-specs" className="min-w-0">
+          <h2 id="model-specs" className="mb-6 font-serif text-3xl font-normal">
+            {t('catalog.modelDetail.specsTitle')}
+          </h2>
           <DescriptionList
             items={[
               {
                 label: t('catalog.modelDetail.inStock'),
                 value: model.vehicles_in_stock
-                  ? t('catalog.modelDetail.inStockValue', {
-                      count: model.vehicles_in_stock,
-                      price: formatPrice(model.min_price),
-                    })
+                  ? model.min_price != null
+                    ? t('catalog.modelDetail.inStockValue', {
+                        count: model.vehicles_in_stock,
+                        price: formatPrice(model.min_price),
+                      })
+                    : t('catalog.stockCount', { count: model.vehicles_in_stock })
                   : t('catalog.modelDetail.none'),
               },
               {
@@ -79,7 +92,9 @@ export function ModelDetailPage() {
                 label: t('catalog.modelDetail.status'),
                 value: model.is_in_production
                   ? t('catalog.models.inProduction')
-                  : t('catalog.modelDetail.discontinued'),
+                  : model.is_in_production === false
+                    ? t('catalog.modelDetail.discontinued')
+                    : null,
               },
             ]}
           />
@@ -93,11 +108,11 @@ export function ModelDetailPage() {
               {t('catalog.modelDetail.openInSearch', { count: model.vehicles_in_stock })}
             </LinkButton>
           ) : null}
-        </Panel>
+        </section>
       </div>
 
       <section aria-labelledby="model-stock" className="mb-10">
-        <h2 id="model-stock" className="mb-4 text-xl font-medium tracking-tight">
+        <h2 id="model-stock" className="mb-6 font-serif text-3xl font-normal tracking-tight">
           {t('catalog.modelDetail.stockTitle')}
         </h2>
         {stockQuery.isError || trimsQuery.isError ? (

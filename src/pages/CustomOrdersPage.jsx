@@ -94,10 +94,7 @@ export function CustomOrdersPage() {
 
   return (
     <div>
-      <PageHeader
-        title={t('account.customOrders.title')}
-        subtitle={t('account.customOrders.subtitle')}
-      />
+      <PageHeader title={t('account.customOrders.title')} />
       {customerLoading || (customer && ordersQuery.isLoading) ? (
         <Spinner />
       ) : !customer ? (

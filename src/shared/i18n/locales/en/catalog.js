@@ -2,6 +2,7 @@
 export default {
   vehicle: 'Car',
   stockFrom: '{count} in stock · from {price}',
+  stockCount: '{count} in stock',
   outOfStock: 'Out of stock',
   viewVehicles: 'View cars',
   filters: {

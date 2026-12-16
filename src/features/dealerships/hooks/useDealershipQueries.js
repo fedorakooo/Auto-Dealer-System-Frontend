@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
+  fetchActiveDealerships,
   fetchDealership,
   fetchDealershipReviews,
   fetchDealerships,
@@ -27,6 +28,13 @@ export function useDealershipsCatalogQuery(
       const raw = await fetchDealerships(api, params)
       return dealershipsResponseSchema.parse(raw)
     },
+  })
+}
+
+export function useActiveDealershipsQuery(api) {
+  return useQuery({
+    queryKey: ['dealerships', 'active'],
+    queryFn: async () => managedDealershipsResponseSchema.parse(await fetchActiveDealerships(api)),
   })
 }
 

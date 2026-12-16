@@ -32,11 +32,14 @@ export default {
     reviews: 'Dealership reviews',
   },
   validation: {
+    coordinate: 'Enter a number between {min} and {max}',
     maxLength: 'At most {max} characters',
     email: 'Invalid email',
     ratingRequired: 'Choose a rating',
   },
   infoForm: {
+    latitude: 'Latitude',
+    longitude: 'Longitude',
     description: 'Dealership description',
     descriptionHint:
       'Shown on the dealership page under “About the dealership”. Leave empty to hide the section.',

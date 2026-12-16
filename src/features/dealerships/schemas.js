@@ -67,6 +67,16 @@ export const dealershipReviewsResponseSchema = z.object({
 
 const maxLength = (max) => ({ error: () => t('dealerships.validation.maxLength', { max }) })
 
+const coordinate = (min, max) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: () => t('dealerships.validation.coordinate', { min, max }) })
+    .refine(
+      (value) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max,
+      { error: () => t('dealerships.validation.coordinate', { min, max }) }
+    )
+
 /** Staff form: description, contacts and opening hours of a dealership page. */
 export const dealershipInfoFormSchema = z.object({
   description: z.string().max(5000, maxLength(5000)),
@@ -76,6 +86,8 @@ export const dealershipInfoFormSchema = z.object({
     z.string().email({ error: () => t('dealerships.validation.email') }),
   ]),
   opening_hours: z.string().max(255, maxLength(255)),
+  latitude: coordinate(-90, 90),
+  longitude: coordinate(-180, 180),
 })
 
 /** Customer form: a dealership review (create or edit). */

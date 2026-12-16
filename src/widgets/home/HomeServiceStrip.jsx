@@ -5,80 +5,56 @@ import { homeImages } from '@/features/brand/brandUtils.js'
 import { t } from '@/shared/i18n/index.js'
 
 const BLOCKS = [
-  {
-    textKey: 'home.service.blocks.maintenance',
-    href: ROUTES.dealerships,
-    image: 'serviceMaintenance',
-  },
+  { textKey: 'home.service.blocks.maintenance', image: 'serviceMaintenance' },
   {
     textKey: 'home.service.blocks.booking',
-    href: ROUTES.dealerships,
     image: 'serviceBooking',
     feature: 'service_appointments',
   },
-  {
-    textKey: 'home.service.blocks.parts',
-    href: ROUTES.dealerships,
-    image: 'serviceParts',
-  },
+  { textKey: 'home.service.blocks.parts', image: 'serviceParts' },
 ]
 
 export function HomeServiceStrip() {
   const brand = useBrand()
   const images = homeImages(brand)
-  const blocks = BLOCKS.filter((block) => !block.feature || brand.features[block.feature]).map(
-    (block) => ({ ...block, image: images[block.image] })
-  )
+  const blocks = BLOCKS.filter((block) => !block.feature || brand.features[block.feature])
   return (
-    <section className="bg-neutral-950 py-16 text-white sm:py-20" aria-labelledby="service-title">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 grid gap-5 lg:grid-cols-2 lg:items-end">
-          <div>
-            <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[color-mix(in_srgb,var(--color-accent)_70%,white)] uppercase">
-              {t('home.service.kicker')}
-            </p>
-            <h2
-              id="service-title"
-              className="mb-0 max-w-xl text-3xl font-medium tracking-[-0.035em] text-white sm:text-4xl"
-            >
-              {t('home.service.title')}
-            </h2>
-          </div>
-          <p className="mb-0 max-w-xl text-sm leading-6 text-slate-300 lg:justify-self-end">
-            {t('home.service.description')}
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:auto-cols-fr sm:grid-flow-col">
+    <section
+      className="bg-[var(--color-surface-subtle)] py-16 sm:py-24"
+      aria-labelledby="service-title"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('home.service.kicker')}</p>
+        <h2
+          id="service-title"
+          className="mb-0 max-w-3xl font-serif text-4xl leading-tight font-normal text-[var(--color-text)] sm:text-5xl"
+        >
+          {t('home.service.title')}
+        </h2>
+        <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--color-text-muted)]">
+          {t('home.service.description')}
+        </p>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           {blocks.map((block) => (
             <Link
               key={block.textKey}
-              to={block.href}
-              className="group relative isolate min-h-64 overflow-hidden bg-neutral-900 text-white"
+              to={ROUTES.dealerships}
+              className="group overflow-hidden rounded-xl bg-[var(--color-surface)] text-[var(--color-text)]"
             >
-              <img
-                src={block.image}
-                alt=""
-                className="absolute inset-0 -z-20 h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
-                width={558}
-                height={408}
-                loading="lazy"
-              />
-              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/45 to-slate-950/5" />
-              <span className="absolute right-0 bottom-0 left-0 flex items-end justify-between gap-4 p-5">
-                <span>
-                  <span className="block font-semibold text-white">
-                    {t(`${block.textKey}.title`)}
-                  </span>
-                  <span className="mt-1 block text-sm text-slate-300">
-                    {t(`${block.textKey}.subtitle`)}
-                  </span>
-                </span>
-                <span
-                  className="text-xl text-white/65 transition-transform group-hover:translate-x-1 group-hover:text-white"
-                  aria-hidden="true"
-                >
-                  →
+              <div className="overflow-hidden">
+                <img
+                  src={images[block.image]}
+                  alt=""
+                  className="aspect-[4/3] w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
+                  width={558}
+                  height={419}
+                  loading="lazy"
+                />
+              </div>
+              <span className="block p-6">
+                <span className="block text-lg font-semibold">{t(`${block.textKey}.title`)}</span>
+                <span className="mt-2 block text-sm leading-6 text-[var(--color-text-muted)]">
+                  {t(`${block.textKey}.subtitle`)}
                 </span>
               </span>
             </Link>

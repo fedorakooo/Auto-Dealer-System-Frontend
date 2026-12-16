@@ -5,6 +5,11 @@ export async function fetchDealerships(api, params = {}) {
   return data
 }
 
+export async function fetchActiveDealerships(api) {
+  const { data } = await api.get(`${endpoints.dealerships}/active`)
+  return data
+}
+
 export async function fetchDealership(api, id) {
   const { data } = await api.get(endpoints.dealership(id))
   return data

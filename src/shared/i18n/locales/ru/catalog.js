@@ -2,6 +2,7 @@
 export default {
   vehicle: 'Автомобиль',
   stockFrom: '{count} в наличии · от {price}',
+  stockCount: '{count} в наличии',
   outOfStock: 'Нет в наличии',
   viewVehicles: 'Смотреть автомобили',
   filters: {

@@ -32,7 +32,7 @@ export function DealershipsPage() {
 
   return (
     <div>
-      <PageHeader title={t('dealerships.list.title')} subtitle={t('dealerships.list.subtitle')} />
+      <PageHeader title={t('dealerships.list.title')} />
       <div className="mb-6 max-w-xs">
         <Select
           id="dealerships-city"

@@ -31,7 +31,7 @@ const mobileLinkClass = ({ isActive }) =>
       : 'text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]'
   )
 
-export function Navbar() {
+export function Navbar({ landing = false }) {
   const { user, logout } = useAuth()
   const { contacts } = useBrand()
   const { pathname } = useLocation()
@@ -68,9 +68,23 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]">
+    <header
+      className={clsx(
+        'sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]',
+        landing &&
+          '[--color-border:#454545] [--color-surface-subtle:#292929] [--color-surface:#101010] [--color-text-muted:#c4c4c4] [--color-text:#fff]'
+      )}
+    >
       <div className="mx-auto flex min-h-[var(--header-height)] max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 xl:gap-4">
-        <Brand appearance="masthead" className="max-w-56" showTagline={false} alwaysShowName />
+        <Brand
+          appearance="masthead"
+          className={clsx(
+            'max-w-56',
+            landing && '[&>span:first-child]:border [&>span:first-child]:border-white/60'
+          )}
+          showTagline={false}
+          alwaysShowName
+        />
 
         <nav
           className="hidden min-h-[var(--header-height)] items-stretch xl:flex"
