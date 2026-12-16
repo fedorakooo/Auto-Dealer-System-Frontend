@@ -15,7 +15,7 @@ export function Footer() {
   const { contacts } = brand
   return (
     <footer className="bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-      <Container className="py-8 sm:py-10">
+      <Container className="py-16 sm:py-24">
         <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
           <div className="max-w-xs">
             <Brand
@@ -78,7 +78,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-current/25 pt-6 text-xs wrap-anywhere text-[var(--color-on-primary)] md:flex-row md:items-center md:justify-between">
+        <div className="mt-16 flex flex-col gap-2 border-t border-current/25 pt-6 text-xs wrap-anywhere text-[var(--color-on-primary)] md:flex-row md:items-center md:justify-between">
           <p className="mb-0 text-current">
             © {new Date().getFullYear()} {brand.legal_name}
           </p>

@@ -37,10 +37,14 @@ export function dealershipMapUrl(dealership) {
   const lat = Number(dealership?.latitude)
   const lon = Number(dealership?.longitude)
   if (
-    !dealership?.latitude ||
-    !dealership?.longitude ||
+    dealership?.latitude == null ||
+    dealership?.latitude === '' ||
+    dealership?.longitude == null ||
+    dealership?.longitude === '' ||
     !Number.isFinite(lat) ||
-    !Number.isFinite(lon)
+    !Number.isFinite(lon) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lon) > 180
   ) {
     return null
   }

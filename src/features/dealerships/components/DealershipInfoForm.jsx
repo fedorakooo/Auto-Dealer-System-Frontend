@@ -16,6 +16,8 @@ function toFormValues(dealership) {
     phone_number: dealership.phone_number ?? '',
     email: dealership.email ?? '',
     opening_hours: dealership.opening_hours ?? '',
+    latitude: String(dealership.latitude ?? ''),
+    longitude: String(dealership.longitude ?? ''),
   }
 }
 
@@ -43,6 +45,8 @@ export function DealershipInfoForm({ dealership }) {
       onSubmit={handleSubmit((values) =>
         mutation.mutate({
           description: values.description,
+          latitude: Number(values.latitude),
+          longitude: Number(values.longitude),
           // Contacts cannot be cleared through PATCH (null means "unchanged"), so only send filled values.
           phone_number: values.phone_number.trim() || undefined,
           email: values.email.trim() || undefined,
@@ -82,6 +86,30 @@ export function DealershipInfoForm({ dealership }) {
           placeholder={t('dealerships.infoForm.hoursPlaceholder')}
           error={errors.opening_hours?.message}
           {...register('opening_hours')}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Input
+          id="dealership-latitude"
+          label={t('dealerships.infoForm.latitude')}
+          type="number"
+          step="any"
+          min="-90"
+          max="90"
+          required
+          error={errors.latitude?.message}
+          {...register('latitude')}
+        />
+        <Input
+          id="dealership-longitude"
+          label={t('dealerships.infoForm.longitude')}
+          type="number"
+          step="any"
+          min="-180"
+          max="180"
+          required
+          error={errors.longitude?.message}
+          {...register('longitude')}
         />
       </div>
       {mutation.isError ? (
