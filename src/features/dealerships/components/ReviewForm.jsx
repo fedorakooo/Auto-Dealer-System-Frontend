@@ -44,18 +44,21 @@ export function ReviewForm({ idPrefix, initial, submitting, error, onSubmit, onC
         <legend className="mb-2 text-sm font-medium text-[var(--color-text)]">
           {t('dealerships.reviewForm.rating')}
         </legend>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           {STARS.map((star) => (
-            <label key={star} className="cursor-pointer">
-              <input type="radio" value={star} className="peer sr-only" {...register('rating')} />
+            <label
+              key={star}
+              className="grid size-10 cursor-pointer place-items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-focus)]"
+            >
+              <input type="radio" value={star} className="sr-only" {...register('rating')} />
               <span className="sr-only">{t('dealerships.reviewForm.starOption', { star })}</span>
               <Icon
                 name="star"
                 className={clsx(
-                  'h-7 w-7 rounded transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--color-focus)]',
+                  'size-6 motion-safe:transition-colors',
                   star <= rating
                     ? 'fill-amber-400 text-amber-400'
-                    : 'text-slate-300 hover:text-amber-300'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-warning)]'
                 )}
               />
             </label>

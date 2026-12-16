@@ -14,9 +14,9 @@ export function RatingSummary({ summary }) {
   const rows = ratingDistributionRows(summary)
 
   return (
-    <div className="grid gap-6 sm:grid-cols-[10rem_1fr] sm:items-center">
-      <div className="text-center sm:border-r sm:border-[var(--color-border)] sm:pr-6">
-        <p className="mb-1 text-4xl font-semibold tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
+      <div className="sm:border-r sm:border-[var(--color-border)] sm:pr-6">
+        <p className="mb-1 text-3xl font-medium tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
           {rating ?? '—'}
         </p>
         <StarRating value={summary?.average_rating} />
@@ -25,7 +25,7 @@ export function RatingSummary({ summary }) {
         </p>
       </div>
       <ul
-        className="m-0 list-none space-y-1.5 p-0"
+        className="m-0 min-w-0 list-none space-y-1.5 p-0"
         aria-label={t('dealerships.rating.distribution')}
       >
         {rows.map((row) => (
@@ -34,10 +34,10 @@ export function RatingSummary({ summary }) {
             <Icon name="star" className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
             {/* SVG geometry instead of an inline style keeps the bar width data-driven. */}
             <svg
-              className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-subtle)]"
+              className="h-2 w-0 min-w-0 flex-1 overflow-hidden bg-[var(--color-surface-subtle)]"
               aria-hidden="true"
             >
-              <rect width={`${row.percent}%`} height="100%" rx="4" className="fill-amber-400" />
+              <rect width={`${row.percent}%`} height="100%" className="fill-amber-400" />
             </svg>
             <span className="w-8 text-right text-[var(--color-text-muted)] [font-variant-numeric:tabular-nums]">
               {row.count}

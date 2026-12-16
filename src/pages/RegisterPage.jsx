@@ -45,7 +45,6 @@ export function RegisterPage() {
   return (
     <AuthCard
       title={t('auth.register.title')}
-      subtitle={t('auth.register.subtitle')}
       footer={
         <>
           {t('auth.register.haveAccount')}{' '}

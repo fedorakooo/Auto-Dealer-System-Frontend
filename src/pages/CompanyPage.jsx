@@ -45,7 +45,6 @@ export function CompanyPage() {
   return (
     <div>
       <PageHeader
-        kicker={t('company.kicker')}
         title={t('company.title')}
         subtitle={t('company.subtitle', { services })}
         actions={<LinkButton to={ROUTES.dealerships}>{t('company.allDealerships')}</LinkButton>}
@@ -67,12 +66,9 @@ export function CompanyPage() {
         rating={networkRating(dealerships)}
       />
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <DealershipGeography groups={groups} loading={loading} />
-        <aside aria-label={t('company.headOffice')} className="space-y-4">
-          <h2 className="mb-0 text-lg">{t('company.headOffice')}</h2>
-          <ContactBlock />
-        </aside>
+        <ContactBlock />
       </div>
     </div>
   )

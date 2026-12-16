@@ -14,7 +14,7 @@ export function Textarea({ id, label, error, hint, required, rows = 4, className
       {(aria) => (
         <textarea
           rows={rows}
-          className={clsx(fieldControlClass, 'min-h-24 resize-y text-sm')}
+          className={clsx(fieldControlClass, 'min-h-24 resize-y')}
           {...aria}
           {...rest}
         />

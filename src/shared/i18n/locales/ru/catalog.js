@@ -6,6 +6,7 @@ export default {
   viewVehicles: 'Смотреть автомобили',
   filters: {
     aria: 'Фильтры каталога',
+    controls: 'Фильтры и сортировка',
     activeAria: 'Активные фильтры',
     model: 'Модель',
     allModels: 'Все модели',
@@ -38,7 +39,6 @@ export default {
   },
   vehicleCard: {
     modelPhoto: 'Фото модели',
-    model: 'Модель',
     details: 'Подробнее',
   },
   vehicleDetail: {

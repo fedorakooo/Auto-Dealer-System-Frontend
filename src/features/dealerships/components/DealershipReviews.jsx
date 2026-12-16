@@ -77,7 +77,7 @@ export function DealershipReviews({ dealership, canManage = false, staffMode = f
       {query.data ? <RatingSummary summary={query.data.summary} /> : null}
 
       {!canManage && query.isSuccess && page === 1 && !ownReview ? (
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-5">
+        <div className="min-w-0 border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 wrap-anywhere sm:p-5">
           {isCustomer && customer ? (
             <>
               <h3 className="mb-4 text-base font-semibold">{t('dealerships.reviews.rateTitle')}</h3>

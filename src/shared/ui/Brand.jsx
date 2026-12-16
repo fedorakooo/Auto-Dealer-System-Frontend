@@ -5,14 +5,18 @@ import { useBrand } from '@/features/brand/brandContext.js'
 import { resolveMediaUrl } from '@/lib/mediaUrl.js'
 import { localize, t } from '@/shared/i18n/index.js'
 
-export function Brand({ className, showTagline = true, alwaysShowName = false }) {
+export function Brand({ className, showTagline = true, alwaysShowName = false, appearance }) {
   const brand = useBrand()
   const logoUrl = resolveMediaUrl(brand.logo_url)
+  const masthead = appearance === 'masthead'
   return (
     <Link
       to={ROUTES.home}
       className={clsx(
-        'group flex min-h-11 items-center gap-3 text-white transition-colors hover:text-white',
+        'group flex min-h-11 items-center gap-3',
+        masthead
+          ? 'min-w-0 text-[var(--color-text)]'
+          : 'min-w-0 text-[var(--color-on-primary)] hover:text-[var(--color-on-primary)]',
         className
       )}
       aria-label={t('brand.homeAria', { name: brand.name })}
@@ -21,19 +25,32 @@ export function Brand({ className, showTagline = true, alwaysShowName = false })
         <img
           src={logoUrl}
           alt=""
-          className="h-9 w-9 rounded-lg object-contain"
+          className={clsx(
+            'object-contain',
+            masthead ? 'max-h-8 max-w-16 shrink-0' : 'size-9 shrink-0'
+          )}
           aria-hidden="true"
         />
       ) : (
         <span
-          className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--color-accent)] text-xs font-bold tracking-tight text-white shadow-[0_6px_16px_color-mix(in_srgb,var(--color-accent)_35%,transparent)] transition group-hover:bg-[var(--color-accent-strong)]"
+          className={clsx(
+            'grid place-items-center text-xs font-bold text-white',
+            masthead
+              ? 'size-8 shrink-0 bg-neutral-950'
+              : 'size-9 shrink-0 bg-[var(--color-accent)] group-hover:bg-[var(--color-accent-strong)] motion-safe:transition-colors'
+          )}
           aria-hidden="true"
         >
           {brand.short_name}
         </span>
       )}
-      <span className={clsx(!alwaysShowName && 'hidden sm:block')}>
-        <span className="block text-sm font-semibold tracking-[0.12em] uppercase">
+      <span className={clsx('min-w-0', !alwaysShowName && 'hidden sm:block')}>
+        <span
+          className={clsx(
+            'block text-sm font-semibold tracking-tight',
+            masthead ? 'truncate' : 'wrap-anywhere'
+          )}
+        >
           {brand.name}
         </span>
         {showTagline && brand.tagline ? (

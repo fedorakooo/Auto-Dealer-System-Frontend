@@ -53,13 +53,15 @@ export function ModelStockByTrim({ trims, vehicles, loading }) {
         <section key={trim.id} aria-labelledby={`trim-${trim.id}`}>
           <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--color-border)] pb-3">
             <div>
-              <h3 id={`trim-${trim.id}`} className="mb-1 text-lg font-semibold">
+              <h3 id={`trim-${trim.id}`} className="mb-1 text-lg font-medium wrap-anywhere">
                 {trim.name}
               </h3>
-              {trimSpecs(trim) ? <p className="mb-0 text-sm">{trimSpecs(trim)}</p> : null}
+              {trimSpecs(trim) ? (
+                <p className="mb-0 text-sm wrap-anywhere">{trimSpecs(trim)}</p>
+              ) : null}
             </div>
             {cars.length ? (
-              <p className="mb-0 text-sm [font-variant-numeric:tabular-nums]">
+              <p className="mb-0 text-sm wrap-anywhere [font-variant-numeric:tabular-nums]">
                 {t('catalog.stockFrom', {
                   count: cars.length,
                   price: formatPrice(minPrice(cars)),

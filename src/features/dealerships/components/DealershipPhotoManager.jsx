@@ -70,7 +70,7 @@ export function DealershipPhotoManager({ dealership }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="mb-0 text-sm text-[var(--color-text-muted)]">
+        <p className="mb-0 min-w-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
           {t('dealerships.photos.hint')}
         </p>
         <input
@@ -79,7 +79,7 @@ export function DealershipPhotoManager({ dealership }) {
           type="file"
           accept={ACCEPTED_IMAGE_TYPES}
           multiple
-          className="sr-only"
+          hidden
           onChange={(event) => {
             const files = [...(event.target.files ?? [])]
             if (files.length) uploadMutation.mutate(files)
@@ -99,11 +99,11 @@ export function DealershipPhotoManager({ dealership }) {
         />
       ) : null}
       {media.length ? (
-        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
           {media.map((item, index) => (
             <li
               key={item.id}
-              className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]"
+              className="min-w-0 border border-[var(--color-border)] bg-[var(--color-surface)]"
             >
               <div className="relative">
                 <img

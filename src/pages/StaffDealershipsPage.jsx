@@ -1,5 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
-import clsx from 'clsx'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
 import { useManagedDealershipsQuery } from '@/features/dealerships/hooks/useDealershipQueries.js'
 import { DealershipInfoForm } from '@/features/dealerships/components/DealershipInfoForm.jsx'
@@ -9,6 +8,7 @@ import { parseApiError } from '@/services/api'
 import { ROUTES } from '@/constants/routes.js'
 import { USER_ROLES } from '@/constants/roles.js'
 import { t } from '@/shared/i18n/index.js'
+import { Button, LinkButton } from '@/shared/ui/Button.jsx'
 import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { PageHeader } from '@/shared/ui/PageHeader.jsx'
@@ -41,10 +41,36 @@ export function StaffDealershipsPage() {
     setParams(next, { replace: true })
   }
 
+  const selectTab = (id) => update({ tab: id === 'info' ? null : id })
+
+  const moveTab = (event, index) => {
+    let nextIndex
+    switch (event.key) {
+      case 'ArrowLeft':
+        nextIndex = (index + TABS.length - 1) % TABS.length
+        break
+      case 'ArrowRight':
+        nextIndex = (index + 1) % TABS.length
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = TABS.length - 1
+        break
+      default:
+        return
+    }
+
+    event.preventDefault()
+    const nextTab = TABS[nextIndex].id
+    document.getElementById(`dealership-tab-${nextTab}`)?.focus()
+    selectTab(nextTab)
+  }
+
   return (
     <div>
       <PageHeader
-        kicker={t('staff.dealerships.kicker')}
         title={t('staff.dealerships.title')}
         subtitle={
           user?.role === USER_ROLES.admin
@@ -69,8 +95,9 @@ export function StaffDealershipsPage() {
       ) : null}
 
       {dealerships.length > 1 ? (
-        <Panel title={t('staff.dealerships.selectTitle')} className="mb-6">
+        <Panel title={t('staff.dealerships.selectTitle')} className="mb-5">
           <Select
+            className="max-w-lg min-w-0"
             id="staff-dealership"
             label={t('staff.dealerships.selectLabel')}
             value={dealership?.id ?? ''}
@@ -92,31 +119,29 @@ export function StaffDealershipsPage() {
             <div
               role="tablist"
               aria-label={t('staff.dealerships.tabsLabel')}
-              className="inline-flex gap-1 rounded-lg bg-[var(--color-surface-subtle)] p-1"
+              className="flex min-w-0 flex-wrap gap-1 border-b border-[var(--color-border)]"
             >
-              {TABS.map((item) => (
-                <button
+              {TABS.map((item, index) => (
+                <Button
+                  variant="ghost"
                   key={item.id}
                   type="button"
                   role="tab"
                   id={`dealership-tab-${item.id}`}
                   aria-selected={tab === item.id}
                   aria-controls="dealership-tabpanel"
-                  onClick={() => update({ tab: item.id === 'info' ? null : item.id })}
-                  className={clsx(
-                    'rounded-md px-3 py-1.5 text-sm font-medium transition',
-                    tab === item.id
-                      ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
-                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
-                  )}
+                  tabIndex={tab === item.id ? 0 : -1}
+                  onClick={() => selectTab(item.id)}
+                  onKeyDown={(event) => moveTab(event, index)}
+                  className="-mb-px min-w-0 border-b-2 border-transparent text-left wrap-anywhere aria-selected:border-[var(--color-primary)]"
                 >
                   {t(`staff.dealerships.tabs.${item.id}`)}
-                </button>
+                </Button>
               ))}
             </div>
-            <Link to={ROUTES.dealershipDetail(dealership.id)} className="link text-sm">
+            <LinkButton to={ROUTES.dealershipDetail(dealership.id)} variant="secondary" size="sm">
               {t('staff.dealerships.openPage')}
-            </Link>
+            </LinkButton>
           </div>
           <Panel title={dealership.name}>
             <div role="tabpanel" id="dealership-tabpanel" aria-labelledby={`dealership-tab-${tab}`}>

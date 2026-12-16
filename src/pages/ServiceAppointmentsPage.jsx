@@ -102,11 +102,7 @@ export function ServiceAppointmentsPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('account.service.kicker')}
-        title={t('account.service.title')}
-        subtitle={t('account.service.subtitle')}
-      />
+      <PageHeader title={t('account.service.title')} />
 
       {appointmentsQuery.isLoading ? <Spinner /> : null}
       {appointmentsQuery.isError ? (
@@ -120,39 +116,37 @@ export function ServiceAppointmentsPage() {
         />
       ) : null}
       {appointments.length ? (
-        <ul className="m-0 list-none space-y-3 p-0">
-          {appointments.map((appointment) => (
-            <li
-              key={appointment.id}
-              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] sm:px-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <strong className="text-[var(--color-text)]">
-                  {appointment.requested_datetime
-                    ? formatDateTime(appointment.requested_datetime)
-                    : t('account.service.appointment')}
-                </strong>
-                <StatusBadge status={appointment.status} />
-              </div>
-              <p className="mt-2 mb-0 text-sm">
-                {appointment.notes || t('account.service.noComment')}
-              </p>
-              {appointment.status === 'requested' ? (
-                <Button
-                  className="mt-3"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setCancelTarget(appointment.id)}
-                >
-                  {t('account.service.cancel')}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <Panel padded={false}>
+          <ul className="m-0 list-none divide-y divide-[var(--color-border)] p-0">
+            {appointments.map((appointment) => (
+              <li key={appointment.id} className="min-w-0 px-4 py-4 sm:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <strong className="min-w-0 font-medium wrap-anywhere text-[var(--color-text)]">
+                    {appointment.requested_datetime
+                      ? formatDateTime(appointment.requested_datetime)
+                      : t('account.service.appointment')}
+                  </strong>
+                  <StatusBadge status={appointment.status} />
+                </div>
+                <p className="mt-2 mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
+                  {appointment.notes || t('account.service.noComment')}
+                </p>
+                {appointment.status === 'requested' ? (
+                  <Button
+                    className="mt-3"
+                    variant="secondary"
+                    onClick={() => setCancelTarget(appointment.id)}
+                  >
+                    {t('account.service.cancel')}
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Panel>
       ) : null}
 
-      <Panel title={t('account.service.newAppointment')} className="mt-10 max-w-xl">
+      <Panel title={t('account.service.newAppointment')} className="mt-6 max-w-xl sm:mt-8">
         <form onSubmit={handleSubmit((values) => createMutation.mutate(values))} noValidate>
           <Input
             id="service-dealer"

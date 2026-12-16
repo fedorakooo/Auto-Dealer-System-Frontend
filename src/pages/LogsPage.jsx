@@ -70,13 +70,12 @@ function buildColumns() {
     {
       key: 'user_id',
       header: t('staff.logs.columns.user'),
-      className: 'font-mono text-xs break-all',
+      className: 'font-mono text-xs wrap-anywhere',
       render: (row) => (row.user_id != null ? String(row.user_id) : '—'),
     },
     {
       key: 'action',
       header: t('staff.logs.columns.action'),
-      className: 'break-words',
       render: describeAction,
     },
   ]
@@ -124,33 +123,34 @@ export function LogsPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.logs.kicker')}
-        title={t('staff.logs.title')}
-        subtitle={t('staff.logs.subtitle')}
-      />
+      <PageHeader title={t('staff.logs.title')} />
 
-      <Panel title={t('staff.logs.filters.title')} className="mb-6">
+      <Panel title={t('staff.logs.filters.title')} className="mb-5">
         <form
           onSubmit={applyFilters}
-          className="grid items-end gap-x-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           <Input
             id="log-start"
+            className="min-w-0"
             label={t('staff.logs.filters.from')}
             type="datetime-local"
+            inputClassName="min-w-0"
             value={startLocal}
             onChange={(event) => setStartLocal(event.target.value)}
           />
           <Input
             id="log-end"
+            className="min-w-0"
             label={t('staff.logs.filters.to')}
             type="datetime-local"
+            inputClassName="min-w-0"
             value={endLocal}
             onChange={(event) => setEndLocal(event.target.value)}
           />
           <Input
             id="log-user"
+            className="min-w-0"
             label={t('staff.logs.filters.userId')}
             value={userId}
             onChange={(event) => setUserId(event.target.value)}
@@ -158,6 +158,7 @@ export function LogsPage() {
           />
           <Select
             id="log-event"
+            className="min-w-0"
             label={t('staff.logs.filters.eventType')}
             value={eventType}
             onChange={(event) => setEventType(event.target.value)}
@@ -171,6 +172,7 @@ export function LogsPage() {
           </Select>
           <Input
             id="log-limit"
+            className="min-w-0"
             label={t('staff.logs.filters.limit')}
             type="number"
             min={1}
@@ -180,13 +182,14 @@ export function LogsPage() {
           />
           <Input
             id="log-skip"
+            className="min-w-0"
             label={t('staff.logs.filters.skip')}
             type="number"
             min={0}
             value={skip}
             onChange={(event) => setSkip(event.target.value)}
           />
-          <div className="mb-4 flex gap-3 sm:col-span-2 lg:col-span-3">
+          <div className="flex min-w-0 flex-wrap gap-2 sm:col-span-full">
             <Button type="submit">{t('staff.logs.filters.apply')}</Button>
             <Button variant="secondary" onClick={clearFilters}>
               {t('staff.logs.filters.reset')}
@@ -215,11 +218,15 @@ export function LogsPage() {
             getRowKey={(row, index) => (typeof row._id === 'string' ? row._id : `row-${index}`)}
             emptyMessage={t('staff.logs.empty')}
           />
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-medium text-[var(--color-text)]">
+          <details className="mt-4 min-w-0 border border-[var(--color-border)] bg-[var(--color-surface)]">
+            <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-[var(--color-text)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)]">
               {t('staff.logs.rawJson')}
             </summary>
-            <pre className="mt-2 max-h-[50vh] overflow-auto rounded-lg border border-[var(--color-border)] bg-slate-950 p-4 text-xs text-slate-100">
+            <pre
+              tabIndex={0}
+              aria-label={t('staff.logs.rawJson')}
+              className="m-0 max-h-[50vh] overflow-auto border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3 text-xs text-[var(--color-text)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+            >
               {JSON.stringify(query.data, null, 2)}
             </pre>
           </details>

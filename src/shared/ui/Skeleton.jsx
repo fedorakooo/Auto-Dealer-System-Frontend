@@ -4,7 +4,7 @@ import { t } from '@/shared/i18n/index.js'
 export function Skeleton({ className }) {
   return (
     <div
-      className={clsx('animate-pulse rounded-lg bg-[var(--color-neutral-subtle)]', className)}
+      className={clsx('bg-[var(--color-neutral-subtle)] motion-safe:animate-pulse', className)}
       aria-hidden="true"
     />
   )
@@ -20,9 +20,9 @@ export function CardGridSkeleton({ count = 6 }) {
       {Array.from({ length: count }, (_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+          className="overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]"
         >
-          <Skeleton className="aspect-[16/10] rounded-none" />
+          <Skeleton className="aspect-[16/10]" />
           <div className="space-y-3 p-4">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-3 w-1/2" />

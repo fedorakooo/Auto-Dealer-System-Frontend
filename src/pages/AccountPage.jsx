@@ -54,7 +54,7 @@ export function AccountPage() {
 
   return (
     <div>
-      <PageHeader kicker={t('account.common.kicker')} title={t('account.profile.title')} />
+      <PageHeader title={t('account.profile.title')} />
 
       <Panel title={t('account.profile.credentials')} className="mb-6">
         <DescriptionList

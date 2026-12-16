@@ -19,20 +19,23 @@ export function DataTable({
   }
   return (
     <div
+      role="region"
+      tabIndex={0}
+      aria-label={caption || t('common.table')}
       className={clsx(
-        'overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]',
+        'max-w-full min-w-0 overflow-x-auto border border-[var(--color-border)] bg-[var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
         className
       )}
     >
-      <table className="w-full min-w-max text-left text-sm">
+      <table className="w-full min-w-lg text-left text-sm">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
-        <thead className="bg-[var(--color-surface-subtle)] text-xs tracking-wider text-[var(--color-text-muted)] uppercase">
+        <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-sm text-[var(--color-text-muted)]">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
-                className={clsx('px-4 py-3 font-semibold', column.className)}
+                className={clsx('px-3 py-2 font-medium wrap-anywhere', column.className)}
               >
                 {column.header}
               </th>
@@ -43,10 +46,13 @@ export function DataTable({
           {rows.map((row, index) => (
             <tr
               key={getRowKey(row, index)}
-              className="transition-colors hover:bg-[var(--color-surface-subtle)]"
+              className="hover:bg-[var(--color-surface-subtle)] motion-safe:transition-colors"
             >
               {columns.map((column) => (
-                <td key={column.key} className={clsx('px-4 py-3 align-top', column.className)}>
+                <td
+                  key={column.key}
+                  className={clsx('px-3 py-2 align-top wrap-anywhere', column.className)}
+                >
                   {column.render ? column.render(row) : (row[column.key] ?? '—')}
                 </td>
               ))}

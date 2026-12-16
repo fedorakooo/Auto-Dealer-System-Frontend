@@ -32,6 +32,7 @@ export default {
   sidebar: { account: 'My account', staff: 'Operations centre' },
   header: {
     mainMenu: 'Main menu',
+    menu: 'Menu',
     mobileMenu: 'Mobile menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',

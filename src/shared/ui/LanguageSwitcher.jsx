@@ -10,7 +10,7 @@ export function LanguageSwitcher({ className }) {
     <div
       role="group"
       aria-label={t('common.language.label')}
-      className={clsx('inline-flex rounded-md border border-white/20 p-0.5 text-xs', className)}
+      className={clsx('inline-flex shrink-0 text-xs', className)}
     >
       {LANGUAGES.map((code) => (
         <button
@@ -21,10 +21,10 @@ export function LanguageSwitcher({ className }) {
           title={t(`common.language.${code}`)}
           onClick={() => setLanguage(code)}
           className={clsx(
-            'min-h-8 min-w-9 rounded px-2 font-semibold uppercase transition-colors',
+            'min-h-11 min-w-11 cursor-pointer px-2 font-medium uppercase hover:bg-[var(--color-surface-subtle)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)]',
             current === code
-              ? 'bg-white text-[var(--color-primary)]'
-              : 'text-[var(--color-on-primary-muted)] hover:text-white'
+              ? 'font-semibold text-[var(--color-text)] underline decoration-[var(--color-accent-strong)] underline-offset-4'
+              : 'text-[var(--color-text-muted)]'
           )}
         >
           {code}

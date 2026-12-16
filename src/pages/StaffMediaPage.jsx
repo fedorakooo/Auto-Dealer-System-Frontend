@@ -77,16 +77,13 @@ export function StaffMediaPage() {
 
   return (
     <div>
-      <PageHeader
-        kicker={t('staff.media.kicker')}
-        title={t('staff.media.title')}
-        subtitle={t('staff.media.subtitle')}
-      />
+      <PageHeader title={t('staff.media.title')} subtitle={t('staff.media.subtitle')} />
 
-      <Panel title={t('staff.media.target.title')} className="mb-6">
-        <div className="grid gap-x-4 md:grid-cols-2">
+      <Panel title={t('staff.media.target.title')} className="mb-5">
+        <div className="grid gap-3 md:grid-cols-2">
           <Select
             id="media-model"
+            className="min-w-0"
             label={t('staff.media.target.model')}
             value={modelId}
             onChange={(event) => select(event.target.value)}
@@ -100,6 +97,7 @@ export function StaffMediaPage() {
           </Select>
           <Select
             id="media-owner"
+            className="min-w-0"
             label={t('staff.media.target.owner')}
             value={vehicleId}
             disabled={!modelId}
@@ -133,7 +131,7 @@ export function StaffMediaPage() {
                 id="media-file"
                 type="file"
                 accept={ACCEPTED_IMAGE_TYPES}
-                className="sr-only"
+                hidden
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   if (file) uploadMutation.mutate(file)
@@ -163,20 +161,17 @@ export function StaffMediaPage() {
             />
           ) : null}
           {imageMedia.length ? (
-            <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
               {imageMedia.map((item) => (
-                <li
-                  key={item.id}
-                  className="overflow-hidden rounded-lg border border-[var(--color-border)]"
-                >
+                <li key={item.id} className="min-w-0 border border-[var(--color-border)]">
                   <img
                     src={resolveMediaUrl(mediaFileUrl(kind, owner, item.id))}
                     alt={item.description || ''}
                     className="aspect-[4/3] w-full object-cover"
                     loading="lazy"
                   />
-                  <div className="flex items-center justify-between gap-2 p-3">
-                    <span className="truncate text-xs text-[var(--color-text-muted)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+                    <span className="min-w-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
                       {t('staff.media.gallery.order', { order: item.sort_order })}
                     </span>
                     <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(item.id)}>

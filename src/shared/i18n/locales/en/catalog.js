@@ -6,6 +6,7 @@ export default {
   viewVehicles: 'View cars',
   filters: {
     aria: 'Catalogue filters',
+    controls: 'Filters and sort',
     activeAria: 'Active filters',
     model: 'Model',
     allModels: 'All models',
@@ -38,7 +39,6 @@ export default {
   },
   vehicleCard: {
     modelPhoto: 'Model photo',
-    model: 'Model',
     details: 'Details',
   },
   vehicleDetail: {

@@ -3,6 +3,7 @@ import { ROUTES } from '@/constants/routes.js'
 import { useBrand } from '@/features/brand/brandContext.js'
 import { homeImages } from '@/features/brand/brandUtils.js'
 import { t } from '@/shared/i18n/index.js'
+import { Icon } from '@/shared/ui/Icon.jsx'
 
 const TILES = [
   {
@@ -30,16 +31,13 @@ export function HomeQuickTiles() {
     (tile) => ({ ...tile, image: images[tile.image] })
   )
   return (
-    <section className="bg-[var(--color-bg)] py-16 sm:py-20" aria-labelledby="quick-title">
+    <section className="bg-[var(--color-surface)] py-12 sm:py-20" aria-labelledby="quick-title">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[var(--color-accent)] uppercase">
-              {t('home.quickTiles.kicker')}
-            </p>
             <h2
               id="quick-title"
-              className="mb-0 text-3xl tracking-[-0.03em] text-[var(--color-text)] sm:text-4xl"
+              className="mb-0 text-3xl font-medium tracking-[-0.035em] text-[var(--color-text)] sm:text-4xl"
             >
               {t('home.quickTiles.title')}
             </h2>
@@ -50,40 +48,35 @@ export function HomeQuickTiles() {
         </div>
 
         <div className="grid gap-5 sm:auto-cols-fr sm:grid-flow-col">
-          {tiles.map((tile, index) => (
+          {tiles.map((tile) => (
             <Link
               key={tile.href}
               to={tile.href}
-              className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)] motion-reduce:hover:translate-y-0"
+              className="group min-w-0 overflow-hidden border-b border-[var(--color-border)] text-[var(--color-text)]"
             >
               <div className="relative overflow-hidden">
                 <img
                   src={tile.image}
                   alt=""
-                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+                  className="aspect-[16/10] w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
                   width={553}
                   height={404}
-                  loading={index === 0 ? 'eager' : 'lazy'}
+                  loading="lazy"
                 />
-                <span className="absolute top-4 left-4 rounded-full border border-white/30 bg-slate-950/70 px-3 py-1 text-[0.65rem] font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm">
-                  0{index + 1}
-                </span>
               </div>
-              <div className="flex items-start justify-between gap-4 p-5">
+              <div className="flex items-start justify-between gap-4 py-4">
                 <span>
-                  <span className="block font-semibold text-[var(--color-text)]">
+                  <span className="block text-lg font-medium wrap-anywhere">
                     {t(`${tile.textKey}.title`)}
                   </span>
                   <span className="mt-1 block text-sm leading-6 text-[var(--color-text-muted)]">
                     {t(`${tile.textKey}.subtitle`)}
                   </span>
                 </span>
-                <span
-                  className="mt-1 text-xl text-[var(--color-text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--color-accent)]"
-                  aria-hidden="true"
-                >
-                  →
-                </span>
+                <Icon
+                  name="arrowRight"
+                  className="mt-1 size-4 shrink-0 text-[var(--color-accent-strong)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                />
               </div>
             </Link>
           ))}

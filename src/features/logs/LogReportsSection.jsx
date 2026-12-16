@@ -65,7 +65,7 @@ export function LogReportsSection() {
 
   return (
     <Panel
-      className="mt-8"
+      className="mt-5"
       title={t('staff.logs.reports.title')}
       description={t('staff.logs.reports.description')}
       actions={
@@ -89,10 +89,10 @@ export function LogReportsSection() {
         </>
       }
     >
-      <div className="mb-5 grid gap-4 sm:grid-cols-2">
+      <div className="mb-4 grid max-w-2xl gap-3 sm:grid-cols-2">
         <Select
           id="report-type"
-          className="mb-0"
+          className="min-w-0"
           label={t('staff.logs.reports.report')}
           value={report}
           onChange={(event) => setReport(event.target.value)}
@@ -106,7 +106,7 @@ export function LogReportsSection() {
         {current.hasPeriod ? (
           <Select
             id="report-period"
-            className="mb-0"
+            className="min-w-0"
             label={t('staff.logs.reports.period')}
             value={period}
             onChange={(event) => setPeriod(event.target.value)}

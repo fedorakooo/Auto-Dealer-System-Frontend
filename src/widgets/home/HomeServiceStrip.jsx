@@ -30,10 +30,7 @@ export function HomeServiceStrip() {
     (block) => ({ ...block, image: images[block.image] })
   )
   return (
-    <section
-      className="bg-[var(--color-primary)] py-16 text-white sm:py-20"
-      aria-labelledby="service-title"
-    >
+    <section className="bg-neutral-950 py-16 text-white sm:py-20" aria-labelledby="service-title">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 grid gap-5 lg:grid-cols-2 lg:items-end">
           <div>
@@ -42,7 +39,7 @@ export function HomeServiceStrip() {
             </p>
             <h2
               id="service-title"
-              className="mb-0 max-w-xl text-3xl tracking-[-0.03em] text-white sm:text-4xl"
+              className="mb-0 max-w-xl text-3xl font-medium tracking-[-0.035em] text-white sm:text-4xl"
             >
               {t('home.service.title')}
             </h2>
@@ -57,12 +54,12 @@ export function HomeServiceStrip() {
             <Link
               key={block.textKey}
               to={block.href}
-              className="group relative isolate min-h-72 overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-primary-hover)] text-white"
+              className="group relative isolate min-h-64 overflow-hidden bg-neutral-900 text-white"
             >
               <img
                 src={block.image}
                 alt=""
-                className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+                className="absolute inset-0 -z-20 h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
                 width={558}
                 height={408}
                 loading="lazy"

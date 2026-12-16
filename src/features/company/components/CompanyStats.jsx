@@ -4,11 +4,11 @@ import { t } from '@/shared/i18n/index.js'
 
 function Stat({ value, label }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-[var(--shadow-panel)]">
-      <p className="mb-1 text-3xl font-semibold tracking-tight text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
+    <div className="min-w-0 border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 sm:px-5">
+      <p className="mb-1 text-3xl font-medium tracking-tight wrap-anywhere text-[var(--color-text)] [font-variant-numeric:tabular-nums]">
         {value}
       </p>
-      <p className="mb-0 text-sm text-[var(--color-text-muted)]">{label}</p>
+      <p className="mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">{label}</p>
     </div>
   )
 }
@@ -25,13 +25,13 @@ export function CompanyStats({
   return (
     <section aria-label={t('company.statsAria')} className="mb-10">
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((key) => (
             <Skeleton key={key} className="h-24" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat value={dealershipCount} label={t('company.stats.dealerships')} />
           <Stat
             value={`${cityCount} / ${countryCount}`}

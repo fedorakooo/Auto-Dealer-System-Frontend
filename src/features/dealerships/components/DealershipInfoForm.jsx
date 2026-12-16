@@ -38,7 +38,7 @@ export function DealershipInfoForm({ dealership }) {
 
   return (
     <form
-      className="space-y-4"
+      className="grid gap-3"
       noValidate
       onSubmit={handleSubmit((values) =>
         mutation.mutate({
@@ -52,21 +52,24 @@ export function DealershipInfoForm({ dealership }) {
     >
       <Textarea
         id="dealership-description"
+        className="min-w-0"
         label={t('dealerships.infoForm.description')}
         rows={6}
         hint={t('dealerships.infoForm.descriptionHint')}
         error={errors.description?.message}
         {...register('description')}
       />
-      <div className="grid gap-x-4 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Input
           id="dealership-phone"
+          className="min-w-0"
           label={t('dealerships.detail.phone')}
           error={errors.phone_number?.message}
           {...register('phone_number')}
         />
         <Input
           id="dealership-email"
+          className="min-w-0"
           label={t('dealerships.detail.email')}
           type="email"
           error={errors.email?.message}
@@ -74,6 +77,7 @@ export function DealershipInfoForm({ dealership }) {
         />
         <Input
           id="dealership-hours"
+          className="min-w-0"
           label={t('dealerships.detail.hours')}
           placeholder={t('dealerships.infoForm.hoursPlaceholder')}
           error={errors.opening_hours?.message}
@@ -86,7 +90,12 @@ export function DealershipInfoForm({ dealership }) {
       {mutation.isSuccess && !isDirty ? (
         <Alert variant="success">{t('dealerships.infoForm.saved')}</Alert>
       ) : null}
-      <Button type="submit" loading={mutation.isPending} disabled={!isDirty}>
+      <Button
+        type="submit"
+        className="justify-self-start"
+        loading={mutation.isPending}
+        disabled={!isDirty}
+      >
         {t('dealerships.infoForm.save')}
       </Button>
     </form>

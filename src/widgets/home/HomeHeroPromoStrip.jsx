@@ -3,20 +3,14 @@ import { ROUTES } from '@/constants/routes.js'
 import { useBrand } from '@/features/brand/brandContext.js'
 import { homeImages } from '@/features/brand/brandUtils.js'
 import { t, localize } from '@/shared/i18n/index.js'
+import { Icon } from '@/shared/ui/Icon.jsx'
 
 const PROMOS = [
   {
-    key: 'a',
     textKey: 'home.hero.promos.inspection',
     href: ROUTES.dealerships,
   },
   {
-    key: 'b',
-    textKey: 'home.hero.promos.stock',
-    href: ROUTES.vehicles,
-  },
-  {
-    key: 'c',
     textKey: 'home.hero.promos.testDrive',
     href: ROUTES.account,
     feature: 'test_drives',
@@ -29,41 +23,40 @@ export function HomeHeroPromoStrip() {
   const { home } = brand
   const promos = PROMOS.filter((promo) => !promo.feature || brand.features[promo.feature])
   return (
-    <section className="relative isolate overflow-hidden bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-      <img
-        src={images.hero}
-        alt={t('home.hero.imageAlt')}
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]"
-        width={1600}
-        height={900}
-        fetchPriority="high"
-      />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(15,23,42,0.98)_0%,rgba(15,23,42,0.9)_42%,rgba(15,23,42,0.38)_72%,rgba(15,23,42,0.12)_100%)]" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(15,23,42,0.52)_0%,transparent_45%)]" />
-
-      <div className="mx-auto flex min-h-[38rem] max-w-6xl items-center px-4 py-20 sm:px-6 lg:min-h-[42rem] lg:px-8">
-        <div className="max-w-2xl">
-          <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-white/75 uppercase">
-            <span className="h-px w-10 bg-[var(--color-accent)]" aria-hidden="true" />
+    <section className="bg-[var(--color-surface)] lg:px-8 lg:pt-8">
+      <div className="mx-auto grid max-w-6xl bg-neutral-950 text-white lg:min-h-[32rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="relative aspect-[2/1] overflow-hidden bg-neutral-900 lg:col-start-2 lg:row-start-1 lg:aspect-auto">
+          <img
+            src={images.hero}
+            alt={t('home.hero.imageAlt')}
+            className="absolute inset-0 h-full! w-full object-cover object-[62%_center]"
+            width={1600}
+            height={900}
+            fetchPriority="high"
+          />
+        </div>
+        <div className="min-w-0 self-center px-4 py-8 sm:px-8 sm:py-12 lg:col-start-1 lg:row-start-1 lg:px-10 xl:px-12">
+          <p className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.22em] wrap-anywhere text-white/75 uppercase">
+            <span className="h-px w-8 shrink-0 bg-[var(--color-accent)]" aria-hidden="true" />
             {localize(home.hero_kicker) || t('home.hero.kicker')}
           </p>
-          <h1 className="max-w-xl text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mb-0 max-w-xl text-4xl leading-[1.08] font-medium tracking-[-0.045em] wrap-anywhere text-white sm:text-5xl xl:text-6xl">
             {localize(home.hero_title) || t('home.hero.title')}
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-200 sm:text-lg">
+          <p className="mt-5 max-w-lg text-base leading-relaxed wrap-anywhere text-neutral-300">
             {localize(home.hero_subtitle) || t('home.hero.subtitle')}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               to={ROUTES.vehicles}
-              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-[var(--color-accent)] px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_color-mix(in_srgb,var(--color-accent)_28%,transparent)] transition hover:-translate-y-0.5 hover:bg-[var(--color-accent-strong)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:hover:translate-y-0"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-3 bg-white px-5 py-3 text-center text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 focus-visible:outline-white! motion-reduce:transition-none sm:w-auto"
             >
               {t('home.hero.vehiclesCta')}
-              <span aria-hidden="true">→</span>
+              <Icon name="arrowRight" className="size-4 shrink-0" />
             </Link>
             <Link
               to={ROUTES.models}
-              className="inline-flex min-h-12 items-center border-b border-white/40 px-1 text-sm font-semibold text-white transition hover:border-white hover:text-white"
+              className="inline-flex min-h-12 w-full items-center justify-center border border-white/50 px-5 py-3 text-center text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-white! motion-reduce:transition-none sm:w-auto"
             >
               {t('home.hero.modelsCta')}
             </Link>
@@ -71,31 +64,24 @@ export function HomeHeroPromoStrip() {
         </div>
       </div>
 
-      <div className="border-t border-white/15 bg-slate-950/45 backdrop-blur-md">
-        <div className="mx-auto grid max-w-6xl gap-px px-4 sm:auto-cols-fr sm:grid-flow-col sm:px-6 lg:px-8">
-          {promos.map((promo, index) => (
+      <div className="mx-auto max-w-6xl border-b border-[var(--color-border)]">
+        <div className="grid px-4 sm:auto-cols-fr sm:grid-flow-col sm:px-8 lg:px-10 xl:px-12">
+          {promos.map((promo) => (
             <Link
-              key={promo.key}
+              key={promo.textKey}
               to={promo.href}
-              className="group flex min-h-24 items-center justify-between gap-4 border-white/15 py-5 text-white sm:px-5 sm:not-first:border-l"
+              className="group flex min-h-16 items-center justify-between gap-4 border-[var(--color-border)] py-3 text-[var(--color-text)] not-first:border-t sm:px-6 sm:not-first:border-t-0 sm:not-first:border-l sm:first:pl-0 sm:last:pr-0"
             >
               <span>
-                <span className="block text-[0.65rem] font-semibold tracking-[0.18em] text-white/55 uppercase">
-                  0{index + 1}
-                </span>
-                <span className="mt-1 block text-sm font-semibold">
-                  {t(`${promo.textKey}.title`)}
-                </span>
-                <span className="mt-1 block text-xs text-white/65">
+                <span className="block text-sm font-semibold">{t(`${promo.textKey}.title`)}</span>
+                <span className="mt-1 block text-sm text-[var(--color-text-muted)]">
                   {t(`${promo.textKey}.subtitle`)}
                 </span>
               </span>
-              <span
-                className="text-xl text-white/55 transition-transform group-hover:translate-x-1 group-hover:text-white"
-                aria-hidden="true"
-              >
-                →
-              </span>
+              <Icon
+                name="arrowRight"
+                className="size-4 shrink-0 text-[var(--color-accent-strong)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+              />
             </Link>
           ))}
         </div>

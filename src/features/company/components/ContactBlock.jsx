@@ -4,7 +4,7 @@ import { t } from '@/shared/i18n/index.js'
 
 export function ContactBlock() {
   return (
-    <Panel title={t('layout.contacts.contactUs')}>
+    <Panel title={t('company.headOffice')}>
       <ContactList
         showHours
         className="space-y-4 text-sm text-[var(--color-text-muted)]"
