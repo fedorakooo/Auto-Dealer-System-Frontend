@@ -39,11 +39,14 @@ export default {
     reviews: 'Отзывы о салоне',
   },
   validation: {
+    coordinate: 'Укажите число от {min} до {max}',
     maxLength: 'Не длиннее {max} символов',
     email: 'Некорректный email',
     ratingRequired: 'Выберите оценку',
   },
   infoForm: {
+    latitude: 'Широта',
+    longitude: 'Долгота',
     description: 'Описание салона',
     descriptionHint:
       'Показывается на странице салона в блоке «О салоне». Пустое поле скрывает блок.',

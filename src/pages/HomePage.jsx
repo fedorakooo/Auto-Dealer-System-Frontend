@@ -1,3 +1,4 @@
+import { HomeDealerships } from '@/widgets/home/HomeDealerships.jsx'
 import {
   HomeHeroPromoStrip,
   HomeIntro,
@@ -9,9 +10,10 @@ export function HomePage() {
   return (
     <>
       <HomeHeroPromoStrip />
-      <HomeQuickTiles />
       <HomeIntro />
+      <HomeQuickTiles />
       <HomeServiceStrip />
+      <HomeDealerships />
     </>
   )
 }

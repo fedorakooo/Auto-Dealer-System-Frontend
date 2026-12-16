@@ -32,12 +32,22 @@ export default {
   },
   quickTiles: {
     title: 'Choose your path',
-    description: 'Three quick ways to find a car and plan your visit.',
+    description: 'Find a car and plan your visit to a dealership.',
     tiles: {
       stock: { title: 'Cars in stock', subtitle: 'Browse and filter by specs' },
       testDrive: { title: 'Test drive', subtitle: 'Showroom, road, booking' },
       dealerships: { title: 'Dealerships', subtitle: 'Showrooms on the map and contacts' },
     },
+  },
+  dealerships: {
+    description: 'Select a dealership to see its address, contacts and location on the map.',
+    all: 'All dealerships',
+    loading: 'Loading dealerships…',
+    empty: 'No dealerships have been added yet.',
+    choose: 'Select a dealership',
+    mapLabel: 'Map of dealerships',
+    mapTitle: 'Map: {name}',
+    noCoordinates: 'Coordinates for this dealership are not available yet.',
   },
   service: {
     kicker: 'After purchase',
