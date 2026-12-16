@@ -75,7 +75,7 @@ export function StaffInventoryPage() {
 
   return (
     <div>
-      <PageHeader title={t('staff.inventory.title')} subtitle={t('staff.inventory.subtitle')} />
+      <PageHeader title={t('staff.inventory.title')} />
 
       <Panel title={t('staff.inventory.stock.title')}>
         <form

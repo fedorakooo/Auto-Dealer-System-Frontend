@@ -1,0 +1,29 @@
+name: Frontend CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate API client from backend contract
+        run: npm run generate:api
+      - name: Ensure generated API client is current
+        run: git diff --exit-code -- src/services/api/generated
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Build UI image
+        run: docker build -t auto-dealer-frontend:${{ github.sha }} .

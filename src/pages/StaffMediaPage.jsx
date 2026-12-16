@@ -77,7 +77,7 @@ export function StaffMediaPage() {
 
   return (
     <div>
-      <PageHeader title={t('staff.media.title')} subtitle={t('staff.media.subtitle')} />
+      <PageHeader title={t('staff.media.title')} />
 
       <Panel title={t('staff.media.target.title')} className="mb-5">
         <div className="grid gap-3 md:grid-cols-2">

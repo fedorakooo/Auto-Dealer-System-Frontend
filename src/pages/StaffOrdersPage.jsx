@@ -83,7 +83,7 @@ export function StaffOrdersPage() {
 
   return (
     <div>
-      <PageHeader title={t('staff.orders.title')} subtitle={t('staff.orders.subtitle')} />
+      <PageHeader title={t('staff.orders.title')} />
       {mutation.isError ? (
         <Alert variant="danger">{parseApiError(mutation.error).message}</Alert>
       ) : null}

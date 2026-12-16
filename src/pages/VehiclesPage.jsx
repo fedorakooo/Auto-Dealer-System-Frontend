@@ -92,9 +92,7 @@ export function VehiclesPage() {
   return (
     <div>
       <PageHeader
-        kicker={t('catalog.vehicles.kicker')}
         title={t('catalog.vehicles.title')}
-        subtitle={t('catalog.vehicles.subtitle')}
         actions={
           query.isSuccess && !pickModelFirst ? (
             <p className="mb-0 text-sm text-[var(--color-text-muted)]" aria-live="polite">

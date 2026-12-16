@@ -6,13 +6,19 @@ import { t } from '@/shared/i18n/index.js'
 /** Main image with a thumbnail strip. `photos` is a list of resolved URLs. */
 export function Gallery({ photos, alt, className }) {
   const [selected, setSelected] = useState(0)
+  const [failedPhotos, setFailedPhotos] = useState([])
   const active = Math.min(selected, Math.max(photos.length - 1, 0))
 
   return (
     <div className={clsx('min-w-0', className)}>
       <div className="aspect-[16/10] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
-        {photos.length ? (
-          <img src={photos[active]} alt={alt} className="h-full! w-full object-cover" />
+        {photos.length && !failedPhotos.includes(photos[active]) ? (
+          <img
+            src={photos[active]}
+            alt={alt}
+            onError={() => setFailedPhotos((failed) => [...failed, photos[active]])}
+            className="h-full! w-full object-cover"
+          />
         ) : (
           <div
             className="grid h-full place-items-center text-[var(--color-text-muted)]"
@@ -42,12 +48,19 @@ export function Gallery({ photos, alt, className }) {
                     : 'border-transparent hover:border-[var(--color-control-border)]'
                 )}
               >
-                <img
-                  src={photo}
-                  alt=""
-                  className="aspect-[4/3] min-h-11 w-full object-cover"
-                  loading="lazy"
-                />
+                {failedPhotos.includes(photo) ? (
+                  <span className="grid aspect-[4/3] min-h-11 place-items-center bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]">
+                    <Icon name="car" className="size-6" />
+                  </span>
+                ) : (
+                  <img
+                    src={photo}
+                    onError={() => setFailedPhotos((failed) => [...failed, photo])}
+                    alt=""
+                    className="aspect-[4/3] min-h-11 w-full object-cover"
+                    loading="lazy"
+                  />
+                )}
               </button>
             </li>
           ))}

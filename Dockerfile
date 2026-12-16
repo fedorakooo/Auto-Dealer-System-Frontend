@@ -1,9 +1,10 @@
+# syntax=docker/dockerfile:1.7
 FROM node:22-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY . .
 
@@ -18,7 +19,7 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
 # The stock nginx entrypoint renders templates with envsubst at start (runtime, no rebuild).
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 ENV API_UPSTREAM=http://host.docker.internal:8000
