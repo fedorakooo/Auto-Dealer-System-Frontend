@@ -6,7 +6,6 @@ import {
 } from '@/features/dealerships/hooks/useDealershipQueries.js'
 import { DealershipContacts } from '@/features/dealerships/components/DealershipContacts.jsx'
 import { DealershipReviews } from '@/features/dealerships/components/DealershipReviews.jsx'
-import { DealershipStock } from '@/features/dealerships/components/DealershipStock.jsx'
 import { useCitiesQuery } from '@/features/cities/hooks/useCitiesQuery.js'
 import { mediaFileUrl, onlyImages } from '@/features/media/mediaService.js'
 import { useMediaQuery } from '@/features/media/hooks/useMediaQueries.js'
@@ -85,12 +84,16 @@ export function DealershipDetailPage() {
         </Panel>
       ) : null}
 
-      <DealershipStock dealershipId={dealershipId} />
-
       {reviewsEnabled ? (
-        <Panel title={t('dealerships.detail.reviews')}>
+        <section
+          aria-labelledby="dealership-reviews"
+          className="border-t border-[var(--color-border)] pt-8"
+        >
+          <h2 id="dealership-reviews" className="mb-6 font-serif text-3xl font-normal">
+            {t('dealerships.detail.reviews')}
+          </h2>
           <DealershipReviews dealership={dealership} canManage={canManage} />
-        </Panel>
+        </section>
       ) : null}
     </div>
   )

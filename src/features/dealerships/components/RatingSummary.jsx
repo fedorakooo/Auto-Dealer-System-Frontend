@@ -13,6 +13,14 @@ export function RatingSummary({ summary }) {
   const rating = formatRating(summary?.average_rating)
   const rows = ratingDistributionRows(summary)
 
+  if (!count) {
+    return (
+      <p className="m-0 text-sm text-[var(--color-text-muted)]">
+        {t('dealerships.rating.noRatings')}
+      </p>
+    )
+  }
+
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
       <div className="sm:border-r sm:border-[var(--color-border)] sm:pr-6">

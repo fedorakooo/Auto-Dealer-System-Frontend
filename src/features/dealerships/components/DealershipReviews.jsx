@@ -77,7 +77,7 @@ export function DealershipReviews({ dealership, canManage = false, staffMode = f
       {query.data ? <RatingSummary summary={query.data.summary} /> : null}
 
       {!canManage && query.isSuccess && page === 1 && !ownReview ? (
-        <div className="min-w-0 border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 wrap-anywhere sm:p-5">
+        <div className="min-w-0 wrap-anywhere">
           {isCustomer && customer ? (
             <>
               <h3 className="mb-4 text-base font-semibold">{t('dealerships.reviews.rateTitle')}</h3>
@@ -116,7 +116,7 @@ export function DealershipReviews({ dealership, canManage = false, staffMode = f
 
       {actionError ? <Alert variant="danger">{parseApiError(actionError).message}</Alert> : null}
 
-      {query.isSuccess && !visibleReviews.length ? (
+      {query.isSuccess && onlyUnanswered && !visibleReviews.length ? (
         <EmptyState
           icon="star"
           title={
