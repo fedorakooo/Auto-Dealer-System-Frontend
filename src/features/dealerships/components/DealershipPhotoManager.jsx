@@ -109,7 +109,7 @@ export function DealershipPhotoManager({ dealership }) {
                 <img
                   src={resolveMediaUrl(mediaFileUrl('dealership', owner, item.id))}
                   alt={item.description || t('dealerships.photos.alt', { number: index + 1 })}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="block h-auto w-full"
                   loading="lazy"
                 />
                 {index === 0 ? (

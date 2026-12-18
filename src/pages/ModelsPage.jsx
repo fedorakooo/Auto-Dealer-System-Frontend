@@ -1,3 +1,4 @@
+import { CardPhoto } from '@/shared/ui/CardPhoto.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth.js'
@@ -35,16 +36,10 @@ function ModelCard({ model }) {
       >
         <div className="aspect-[3/2] overflow-hidden bg-[var(--color-surface-subtle)]">
           {cover && cover !== failedPhoto ? (
-            <img
-              src={cover}
-              alt=""
-              onError={() => setFailedPhoto(cover)}
-              loading="lazy"
-              className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
-            />
+            <CardPhoto src={cover} onError={() => setFailedPhoto(cover)} />
           ) : (
             <div
-              className="grid h-full place-items-center text-[var(--color-text-muted)]"
+              className="grid aspect-[3/2] place-items-center text-[var(--color-text-muted)]"
               role="img"
               aria-label={t('common.gallery.noPhoto')}
             >
@@ -70,7 +65,7 @@ export function ModelsPage() {
 
   return (
     <div className="relative isolate min-w-0 pb-12 before:pointer-events-none before:absolute before:inset-y-[-2rem] before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-[var(--color-surface)]">
-      <header className="pt-1 pb-20 sm:pt-8 sm:pb-24 lg:pl-[16.666%]">
+      <header className="pt-1 pb-20 sm:pt-8 sm:pb-24">
         <h1 className="m-0 text-4xl font-normal tracking-tight wrap-anywhere sm:text-5xl">
           {t('catalog.models.title')}
         </h1>

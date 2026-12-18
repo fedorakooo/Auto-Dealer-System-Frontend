@@ -14,7 +14,7 @@ export default {
   statsAria: 'Сеть в цифрах',
   stats: {
     dealerships: 'салонов в сети',
-    citiesCountries: 'городов / стран',
+    cities: 'городов',
     inStock: 'автомобилей в наличии',
     rating: 'средняя оценка салонов',
     ratingWithReviews: 'средняя оценка, {reviews}',

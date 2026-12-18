@@ -1,68 +1,51 @@
+import { CardPhoto } from '@/shared/ui/CardPhoto.jsx'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/constants/routes.js'
 import { formatPrice } from '@/lib/format.js'
 import { getModelPhotos } from '@/lib/photos.js'
-import { Card, CardBody, CardMedia } from '@/shared/ui/Card.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
-import { Stack } from '@/shared/ui/Stack.jsx'
 import { t } from '@/shared/i18n/index.js'
 
-/** Entry step of the stock search: models that have cars in stock, each opening the search filtered by it. */
 export function StockModelGrid({ models }) {
   return (
-    <Stack variant="grid3">
+    <div className="grid grid-cols-2 gap-x-2 gap-y-10 sm:gap-y-12 lg:grid-cols-4">
       {models.map((model) => {
         const [cover] = getModelPhotos(model)
         return (
-          <Card
-            key={model.id}
-            className="group flex h-full flex-col rounded-none! shadow-none! focus-within:ring-2 focus-within:ring-[var(--color-focus)]"
-          >
-            <CardMedia className="relative aspect-[16/10] overflow-hidden">
-              {cover ? (
-                <img
-                  src={cover}
-                  alt=""
-                  className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
-                  loading="lazy"
-                />
-              ) : (
-                <div
-                  className="grid h-full w-full place-items-center text-slate-300"
-                  aria-hidden="true"
-                >
-                  <Icon name="car" className="h-14 w-14" />
-                </div>
-              )}
-            </CardMedia>
-            <CardBody className="flex flex-1 flex-col gap-3 px-5 py-4">
-              <div>
-                <h3 className="mb-1 text-lg font-semibold">
-                  <Link
-                    to={ROUTES.vehiclesOfModel(model.id)}
-                    className="text-[var(--color-text)] after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-text)] focus-visible:outline-none"
+          <article key={model.id} className="min-w-0">
+            <Link
+              to={ROUTES.vehiclesOfModel(model.id)}
+              className="group block text-[var(--color-text)] no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+            >
+              <div className="aspect-[3/2] overflow-hidden bg-[var(--color-surface-subtle)]">
+                {cover ? (
+                  <CardPhoto src={cover} />
+                ) : (
+                  <div
+                    className="grid aspect-[3/2] place-items-center text-[var(--color-text-muted)]"
+                    aria-hidden="true"
                   >
-                    {model.name}
-                  </Link>
+                    <Icon name="car" className="size-12" />
+                  </div>
+                )}
+              </div>
+              <div className="pt-4">
+                <h3 className="m-0 text-base leading-snug font-normal wrap-anywhere group-hover:underline">
+                  {model.name}
                 </h3>
-                <p className="mb-0 text-sm [font-variant-numeric:tabular-nums]">
-                  {t('catalog.stockFrom', {
-                    count: model.vehicles_in_stock,
-                    price: formatPrice(model.min_price),
-                  })}
+                <p className="mt-1 mb-0 text-sm text-[var(--color-text-muted)]">
+                  {model.min_price != null
+                    ? t('catalog.stockFrom', {
+                        count: model.vehicles_in_stock,
+                        price: formatPrice(model.min_price),
+                      })
+                    : t('catalog.stockCount', { count: model.vehicles_in_stock })}
                 </p>
               </div>
-              <span
-                className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-strong)] transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              >
-                {t('catalog.viewVehicles')}
-                <Icon name="arrowRight" className="h-4 w-4" />
-              </span>
-            </CardBody>
-          </Card>
+            </Link>
+          </article>
         )
       })}
-    </Stack>
+    </div>
   )
 }

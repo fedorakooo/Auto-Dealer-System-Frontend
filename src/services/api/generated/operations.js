@@ -1,4 +1,4 @@
-// Generated from http://localhost:8000/openapi.json. Do not edit manually.
+// Generated from https://raw.githubusercontent.com/fedorakooo/Auto-Dealer-System-Backend/main/docs/openapi.json. Do not edit manually.
 export const operations = {
   "signup_api_v1_auth_signup_post": {
     "method": "POST",
@@ -23,6 +23,10 @@ export const operations = {
   "health_check_api_v1_health_get": {
     "method": "GET",
     "path": "/api/v1/health"
+  },
+  "database_health_check_api_v1_health_database_get": {
+    "method": "GET",
+    "path": "/api/v1/health/database"
   },
   "create_user_api_v1_users_post": {
     "method": "POST",
@@ -383,5 +387,101 @@ export const operations = {
   "detect_anomalies_api_v1_logs_reports_anomalies_get": {
     "method": "GET",
     "path": "/api/v1/logs/reports/anomalies"
+  },
+  "vehicle_price_history_api_v1_vehicles__vehicle_id__price_history_get": {
+    "method": "GET",
+    "path": "/api/v1/vehicles/{vehicle_id}/price-history"
+  },
+  "vehicle_status_history_api_v1_vehicles__vehicle_id__status_history_get": {
+    "method": "GET",
+    "path": "/api/v1/vehicles/{vehicle_id}/status-history"
+  },
+  "add_vehicle_status_api_v1_vehicles__vehicle_id__status_post": {
+    "method": "POST",
+    "path": "/api/v1/vehicles/{vehicle_id}/status"
+  },
+  "order_status_history_api_v1_orders__order_id__status_history_get": {
+    "method": "GET",
+    "path": "/api/v1/orders/{order_id}/status-history"
+  },
+  "order_payments_api_v1_orders__order_id__payments_get": {
+    "method": "GET",
+    "path": "/api/v1/orders/{order_id}/payments"
+  },
+  "create_payment_api_v1_orders__order_id__payments_post": {
+    "method": "POST",
+    "path": "/api/v1/orders/{order_id}/payments"
+  },
+  "addresses_api_v1_customers_me_addresses_get": {
+    "method": "GET",
+    "path": "/api/v1/customers/me/addresses"
+  },
+  "create_address_api_v1_customers_me_addresses_post": {
+    "method": "POST",
+    "path": "/api/v1/customers/me/addresses"
+  },
+  "delete_address_api_v1_customers_me_addresses__address_id__delete": {
+    "method": "DELETE",
+    "path": "/api/v1/customers/me/addresses/{address_id}"
+  },
+  "update_address_api_v1_customers_me_addresses__address_id__put": {
+    "method": "PUT",
+    "path": "/api/v1/customers/me/addresses/{address_id}"
+  },
+  "employee_profiles_api_v1_employees_get": {
+    "method": "GET",
+    "path": "/api/v1/employees"
+  },
+  "create_employee_profile_api_v1_employees_post": {
+    "method": "POST",
+    "path": "/api/v1/employees"
+  },
+  "service_catalog_api_v1_service_catalog_get": {
+    "method": "GET",
+    "path": "/api/v1/service/catalog"
+  },
+  "create_appointment_api_v1_service_appointments_post": {
+    "method": "POST",
+    "path": "/api/v1/service/appointments"
+  },
+  "appointments_api_v1_service_appointments_get": {
+    "method": "GET",
+    "path": "/api/v1/service/appointments"
+  },
+  "change_appointment_status_api_v1_service_appointments__appointment_id__status_patch": {
+    "method": "PATCH",
+    "path": "/api/v1/service/appointments/{appointment_id}/status"
+  },
+  "delete_appointment_api_v1_service_appointments__appointment_id__delete": {
+    "method": "DELETE",
+    "path": "/api/v1/service/appointments/{appointment_id}"
+  },
+  "create_service_order_api_v1_service_orders_post": {
+    "method": "POST",
+    "path": "/api/v1/service/orders"
+  },
+  "service_orders_api_v1_service_orders_get": {
+    "method": "GET",
+    "path": "/api/v1/service/orders"
+  },
+  "add_service_item_api_v1_service_orders__order_id__items_post": {
+    "method": "POST",
+    "path": "/api/v1/service/orders/{order_id}/items"
+  },
+  "change_service_order_status_api_v1_service_orders__order_id__status_patch": {
+    "method": "PATCH",
+    "path": "/api/v1/service/orders/{order_id}/status"
+  },
+  "inventory_api_v1_dealerships__dealership_id__inventory_get": {
+    "method": "GET",
+    "path": "/api/v1/dealerships/{dealership_id}/inventory"
+  },
+  "spare_parts_api_v1_parts_get": {
+    "method": "GET",
+    "path": "/api/v1/parts"
+  },
+  "reserve_part_api_v1_dealerships__dealership_id__inventory__part_id__reservations_post": {
+    "method": "POST",
+    "path": "/api/v1/dealerships/{dealership_id}/inventory/{part_id}/reservations"
   }
 }

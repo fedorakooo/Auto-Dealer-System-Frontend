@@ -1,3 +1,4 @@
+import { CardPhoto } from '@/shared/ui/CardPhoto.jsx'
 import { Link } from 'react-router-dom'
 import { Card, CardBody, CardMedia } from '@/shared/ui/Card.jsx'
 import { Badge } from '@/shared/ui/Badge.jsx'
@@ -8,25 +9,62 @@ import { getVehiclePhotos } from '@/lib/photos.js'
 import { t } from '@/shared/i18n/index.js'
 
 /** `showModel` adds a "model › trim" line linking to the model; off where the model is already the context. */
-export function VehicleCard({ vehicle, showModel = true }) {
+export function VehicleCard({ vehicle, showModel = true, catalog = false }) {
   const { cover, coverIsModelPhoto } = getVehiclePhotos(vehicle)
   const title = vehicle.model_name || t('catalog.vehicle')
   const specifications = [vehicle.production_year, vehicle.exterior_color]
     .filter(Boolean)
     .join(' · ')
 
+  if (catalog) {
+    return (
+      <article className="min-w-0">
+        <Link
+          to={ROUTES.vehicleDetail(vehicle.model_id, vehicle.id)}
+          className="group block text-[var(--color-text)] no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+        >
+          <div className="relative aspect-[3/2] overflow-hidden bg-[var(--color-surface-subtle)]">
+            {cover ? (
+              <CardPhoto src={cover} />
+            ) : (
+              <div
+                className="grid aspect-[3/2] place-items-center text-[var(--color-text-muted)]"
+                aria-hidden="true"
+              >
+                <Icon name="car" className="size-12" />
+              </div>
+            )}
+            {coverIsModelPhoto ? (
+              <Badge tone="neutral" className="absolute top-3 left-3 bg-white/90">
+                {t('catalog.vehicleCard.modelPhoto')}
+              </Badge>
+            ) : null}
+          </div>
+          <div className="pt-4">
+            <h3 className="m-0 text-base leading-snug font-normal wrap-anywhere group-hover:underline">
+              {title}
+            </h3>
+            {vehicle.trim_name || specifications ? (
+              <p className="mt-1 mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
+                {[vehicle.trim_name, specifications].filter(Boolean).join(' · ')}
+              </p>
+            ) : null}
+            <p className="mt-1 mb-0 text-sm wrap-anywhere text-[var(--color-text-muted)]">
+              {formatPrice(vehicle.price)}
+            </p>
+          </div>
+        </Link>
+      </article>
+    )
+  }
+
   return (
     <Card className="group flex h-full flex-col rounded-none! shadow-none! focus-within:ring-2 focus-within:ring-[var(--color-focus)]">
-      <CardMedia className="relative aspect-[16/10] overflow-hidden">
+      <CardMedia className="relative aspect-[3/2] overflow-hidden">
         {cover ? (
-          <img
-            src={cover}
-            alt=""
-            className="h-full! w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
-            loading="lazy"
-          />
+          <CardPhoto src={cover} />
         ) : (
-          <div className="grid h-full w-full place-items-center text-slate-300" aria-hidden="true">
+          <div className="grid aspect-[16/10] w-full place-items-center text-slate-300" aria-hidden="true">
             <Icon name="car" className="h-14 w-14" />
           </div>
         )}

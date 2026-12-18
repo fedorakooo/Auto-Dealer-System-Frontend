@@ -11,17 +11,17 @@ export function Gallery({ photos, alt, className }) {
 
   return (
     <div className={clsx('min-w-0', className)}>
-      <div className="aspect-[16/10] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
+      <div className="overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
         {photos.length && !failedPhotos.includes(photos[active]) ? (
           <img
             src={photos[active]}
             alt={alt}
             onError={() => setFailedPhotos((failed) => [...failed, photos[active]])}
-            className="h-full! w-full object-cover"
+            className="block h-auto! w-full"
           />
         ) : (
           <div
-            className="grid h-full place-items-center text-[var(--color-text-muted)]"
+            className="grid aspect-[16/10] place-items-center text-[var(--color-text-muted)]"
             role="img"
             aria-label={t('common.gallery.noPhoto')}
           >
@@ -57,7 +57,7 @@ export function Gallery({ photos, alt, className }) {
                     src={photo}
                     onError={() => setFailedPhotos((failed) => [...failed, photo])}
                     alt=""
-                    className="aspect-[4/3] min-h-11 w-full object-cover"
+                    className="block h-auto w-full"
                     loading="lazy"
                   />
                 )}
