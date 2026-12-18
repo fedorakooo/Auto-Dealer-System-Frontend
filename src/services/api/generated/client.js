@@ -1,4 +1,4 @@
-// Generated from http://localhost:8000/openapi.json. Do not edit manually.
+// Generated from https://raw.githubusercontent.com/fedorakooo/Auto-Dealer-System-Backend/main/docs/openapi.json. Do not edit manually.
 import { operations } from './operations.js'
 
 export function createGeneratedApiClient(api) {
