@@ -11,12 +11,8 @@ import {
 import { useCitiesQuery } from '@/features/cities/hooks/useCitiesQuery.js'
 import { useVehicleSearchQuery } from '@/features/vehicles/hooks/useVehicleQueries.js'
 import { parseApiError } from '@/services/api'
-import { ROUTES } from '@/constants/routes.js'
 import { VEHICLE_IN_STOCK } from '@/constants/enums.js'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
-import { LinkButton } from '@/shared/ui/Button.jsx'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
-import { useFeature } from '@/features/brand/brandContext.js'
 import { t } from '@/shared/i18n/index.js'
 
 const STOCK_COUNT_PARAMS = { status: VEHICLE_IN_STOCK, page: 1, limit: 1 }
@@ -26,29 +22,18 @@ export function CompanyPage() {
   const dealershipsQuery = useDealershipsCatalogQuery(api, { page: 1, limit: 100 })
   const citiesQuery = useCitiesQuery(api)
   const stockQuery = useVehicleSearchQuery(api, STOCK_COUNT_PARAMS)
-  const customOrders = useFeature('custom_orders')
-  const testDrives = useFeature('test_drives')
-  const service = useFeature('service_appointments')
 
   const dealerships = activeDealerships(dealershipsQuery.data?.dealerships)
   const groups = groupDealershipsByCountry(dealerships, citiesQuery.data?.cities ?? [])
   const loading = dealershipsQuery.isLoading || citiesQuery.isLoading
-  const services = [
-    t('company.services.sales'),
-    customOrders && t('company.services.customOrders'),
-    testDrives && t('company.services.testDrives'),
-    service && t('company.services.service'),
-  ]
-    .filter(Boolean)
-    .join(', ')
 
   return (
-    <div>
-      <PageHeader
-        title={t('company.title')}
-        subtitle={t('company.subtitle', { services })}
-        actions={<LinkButton to={ROUTES.dealerships}>{t('company.allDealerships')}</LinkButton>}
-      />
+    <div className="relative isolate min-w-0 pb-12 before:pointer-events-none before:absolute before:inset-y-[-2rem] before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-[var(--color-surface)]">
+      <header className="pt-1 pb-12 sm:pt-8 sm:pb-16">
+        <h1 className="m-0 text-4xl font-normal tracking-tight wrap-anywhere sm:text-5xl">
+          {t('company.title')}
+        </h1>
+      </header>
 
       {dealershipsQuery.isError ? (
         <ErrorFallback
@@ -61,12 +46,11 @@ export function CompanyPage() {
         loading={loading}
         dealershipCount={dealerships.length}
         cityCount={groups.reduce((sum, group) => sum + group.cities.length, 0)}
-        countryCount={groups.length}
         inStock={stockQuery.data?.total}
         rating={networkRating(dealerships)}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
         <DealershipGeography groups={groups} loading={loading} />
         <ContactBlock />
       </div>

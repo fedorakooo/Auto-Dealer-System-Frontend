@@ -15,7 +15,7 @@ export default {
   statsAria: 'Network in numbers',
   stats: {
     dealerships: 'dealerships in the network',
-    citiesCountries: 'cities / countries',
+    cities: 'cities',
     inStock: 'cars in stock',
     rating: 'average dealership rating',
     ratingWithReviews: 'average rating, {reviews}',

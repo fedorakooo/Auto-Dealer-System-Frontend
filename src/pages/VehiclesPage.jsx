@@ -19,10 +19,8 @@ import { CardGridSkeleton } from '@/shared/ui/Skeleton.jsx'
 import { EmptyState } from '@/shared/ui/EmptyState.jsx'
 import { ErrorFallback } from '@/shared/ui/ErrorFallback.jsx'
 import { Icon } from '@/shared/ui/Icon.jsx'
-import { PageHeader } from '@/shared/ui/PageHeader.jsx'
 import { Pagination } from '@/shared/ui/Pagination.jsx'
 import { Select } from '@/shared/ui/Select.jsx'
-import { Stack } from '@/shared/ui/Stack.jsx'
 import { t } from '@/shared/i18n/index.js'
 
 const FILTER_SELECTS = [
@@ -90,21 +88,21 @@ export function VehiclesPage() {
   const totalPages = Math.max(1, Math.ceil(total / VEHICLES_PAGE_SIZE))
 
   return (
-    <div>
-      <PageHeader
-        title={t('catalog.vehicles.title')}
-        actions={
-          query.isSuccess && !pickModelFirst ? (
-            <p className="mb-0 text-sm text-[var(--color-text-muted)]" aria-live="polite">
-              {t('catalog.vehicles.found')}{' '}
-              <strong className="text-[var(--color-text)]">{total}</strong>
-            </p>
-          ) : null
-        }
-      />
+    <div className="relative isolate min-w-0 pb-12 before:pointer-events-none before:absolute before:inset-y-[-2rem] before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-[var(--color-surface)]">
+      <header className="pt-1 pb-12 sm:pt-8 sm:pb-16">
+        <h1 className="m-0 text-4xl font-normal tracking-tight wrap-anywhere sm:text-5xl">
+          {t('catalog.vehicles.title')}
+        </h1>
+        {query.isSuccess && !pickModelFirst ? (
+          <p className="mt-3 mb-0 text-sm text-[var(--color-text-muted)]" aria-live="polite">
+            {t('catalog.vehicles.found')}{' '}
+            <strong className="text-[var(--color-text)]">{total}</strong>
+          </p>
+        ) : null}
+      </header>
 
       <section
-        className="mb-5 border-y border-[var(--color-border)] bg-[var(--color-surface)] p-3 md:p-4"
+        className="mb-8 bg-[var(--color-surface-subtle)] p-4 sm:p-5"
         aria-label={t('catalog.filters.aria')}
       >
         <Button
@@ -247,11 +245,11 @@ export function VehiclesPage() {
 
       {!pickModelFirst && query.isSuccess && vehicles.length ? (
         <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-          <Stack variant="grid3">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-10 sm:gap-y-12 lg:grid-cols-4">
             {vehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+              <VehicleCard key={vehicle.id} vehicle={vehicle} catalog />
             ))}
-          </Stack>
+          </div>
           <Pagination
             page={page}
             totalPages={totalPages}

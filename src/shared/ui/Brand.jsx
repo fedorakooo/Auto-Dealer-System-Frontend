@@ -27,7 +27,8 @@ export function Brand({ className, showTagline = true, alwaysShowName = false, a
           alt=""
           className={clsx(
             'object-contain',
-            masthead ? 'max-h-8 max-w-16 shrink-0' : 'size-9 shrink-0'
+            masthead ? 'max-h-8 max-w-16 shrink-0' : 'size-9 shrink-0',
+            brand.name.toLowerCase().startsWith('audi') && 'brightness-0 invert'
           )}
           aria-hidden="true"
         />
