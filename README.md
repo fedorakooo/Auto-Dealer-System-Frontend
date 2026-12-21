@@ -1,31 +1,31 @@
 # Auto Dealer System — Frontend
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+**One storefront for multiple car brands.** Browse models, check local stock and book a test drive. Customers can follow their orders and schedule service. Staff can manage vehicles, sales and dealership pages in the same app.
 
-Single-page application for an auto dealership platform: public catalog (models, vehicles, dealerships), authenticated customer account flows (orders, favorites, test drives, custom orders), and staff-only administration views. The UI talks to a **REST JSON API** whose paths are centralized in [`src/services/api/endpoints.js`](src/services/api/endpoints.js). This repository contains **frontend code only**; you need a compatible backend (or mock) at the configured API base URL.
+[![React 19](https://img.shields.io/badge/React-19-20232A?logo=react)](package.json)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](vite.config.js)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-0284C7?logo=tailwindcss&logoColor=white)](src/styles/tailwind.css)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
----
+**[Run locally](#getting-started) · [Configure branding](#branding-white-label) · [Explore the architecture](#architecture) · [Backend repository](https://github.com/fedorakooo/Auto-Dealer-System-Backend)**
 
-## Table of contents
+## Toyota and Audi storefronts
 
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [NPM scripts](#npm-scripts)
-- [Architecture](#architecture)
-- [Routing map](#routing-map)
-- [Authentication and authorization](#authentication-and-authorization)
-- [API integration](#api-integration)
-- [Production build](#production-build)
-- [Docker](#docker)
-- [Testing and code quality](#testing-and-code-quality)
-- [Path aliases](#path-aliases)
-- [Contributing](#contributing)
-- [License](#license)
+The same React app serves both dealerships. Each backend supplies its own branding, model range and inventory. Select a screenshot to see it at full size.
 
----
+| Toyota Poland | Audi Poland |
+| :---: | :---: |
+| [![Toyota home](docs/screenshots/toyota-home.jpg)](docs/screenshots/toyota-home.jpg) | [![Audi home](docs/screenshots/audi-home.jpg)](docs/screenshots/audi-home.jpg) |
+| [![Toyota model range](docs/screenshots/toyota-models.jpg)](docs/screenshots/toyota-models.jpg) | [![Audi model range](docs/screenshots/audi-models.jpg)](docs/screenshots/audi-models.jpg) |
+| [![Toyota in stock](docs/screenshots/toyota-vehicles.jpg)](docs/screenshots/toyota-vehicles.jpg) | [![Audi in stock](docs/screenshots/audi-vehicles.jpg)](docs/screenshots/audi-vehicles.jpg) |
+| [![Toyota dealerships](docs/screenshots/toyota-dealerships.jpg)](docs/screenshots/toyota-dealerships.jpg) | [![Audi dealerships](docs/screenshots/audi-dealerships.jpg)](docs/screenshots/audi-dealerships.jpg) |
+
+## Contents
+
+- **Overview** · [Features](#features) · [Tech stack](#tech-stack) · [Prerequisites](#prerequisites)
+- **Setup** · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [NPM scripts](#npm-scripts)
+- **Application** · [Architecture](#architecture) · [Routes](#routing-map) · [Access control](#authentication-and-authorization) · [API integration](#api-integration)
+- **Delivery** · [Production build](#production-build) · [Docker](#docker) · [Testing](#testing-and-code-quality) · [Path aliases](#path-aliases) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 
@@ -94,6 +94,8 @@ Staff routes require an authenticated user whose role passes [`canAccessStaff`](
 
 ## Getting started
 
+For the full stack, follow the [backend Docker Compose instructions](https://github.com/fedorakooo/Auto-Dealer-System-Backend#how-to-run). To run the frontend with hot reload, start the backend API separately and leave port 3000 free.
+
 1. **Clone the repository** and open the project root.
 
 2. **Install dependencies**
@@ -142,6 +144,7 @@ The frontend contains no brand names, contacts, colours or catalog option lists.
 `<title>`, meta description, favicon, `<html lang>`, number/date/currency formatting and feature switches
 (menu items, routes and buttons of disabled features disappear). Catalog filters use `GET /api/v1/lookups`.
 If `/brand` is unreachable the app falls back to neutral defaults ([`defaults.js`](src/features/brand/defaults.js)).
+
 ### Languages (ru / en)
 
 All UI text lives in dictionaries: [`src/shared/i18n/locales/<lang>/<namespace>.js`](src/shared/i18n/locales/)
@@ -154,7 +157,7 @@ The default language comes from the brand (`locale.language`); the RU/EN switche
 browser (`localStorage` key `ads_language`) and re-renders the app. A test checks that `ru` and `en` have the same keys.
 To add a language: add `locales/<lang>/`, register it in `LANGUAGES`/`LANGUAGE_LOCALES` and in the backend `Language` type.
 
-The brand itself is configured in the backend - see *Deploying under your own brand* in the backend README.
+To configure a brand, follow [Deploying under your own brand](https://github.com/fedorakooo/Auto-Dealer-System-Backend#deploying-under-your-own-brand).
 
 ## NPM scripts
 
@@ -173,21 +176,18 @@ The brand itself is configured in the backend - see *Deploying under your own br
 
 ## Architecture
 
-High-level data flow:
+At startup, [BrandProvider](src/features/brand/BrandProvider.jsx) loads the storefront settings before rendering the routes. Catalog pages request filter options and inventory separately.
 
 ```mermaid
 flowchart LR
-  subgraph browser [Browser]
-    RR[React Router]
-    Pages[Pages]
-    Feat[Features]
-  end
-  API[Axios client]
-  BE[Backend JSON API]
-  RR --> Pages
-  Pages --> Feat
-  Feat --> API
-  API -->|"VITE_API_BASE_URL"| BE
+    API[Backend API] -->|GET /brand| Provider[BrandProvider]
+    Provider -->|Theme and locale| UI[Storefront]
+    API -->|GET /lookups| Filters[Catalog filters]
+    Filters --> UI
+    API -->|GET /models| Models[Model range]
+    API -->|GET /vehicles| Stock[Available vehicles]
+    Models --> UI
+    Stock --> UI
 ```
 
 ### Application shell
